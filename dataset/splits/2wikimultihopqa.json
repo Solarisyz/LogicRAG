@@ -1,0 +1,234 @@
+{
+  "dataset": "2wikimultihopqa",
+  "source": "https://raw.githubusercontent.com/chensyCN/LogicRAG/72a298c95ffd75890c7f9c28fd1c094201f669a7/dataset",
+  "source_revision": "72a298c95ffd75890c7f9c28fd1c094201f669a7",
+  "seed": 42,
+  "files": {
+    "2wikimultihopqa.json": "895cba294064df0c3302c76847b1fc08d99b5619f7663dfaa3b65cd780f1cac4",
+    "2wikimultihopqa_corpus.json": "9d6e352952aafb18dab22bf8195039461321a44a949df902ae83bce134ad238a"
+  },
+  "evaluation": [
+    {
+      "id": "a457e11c0bdb11eba7f7acde48001122",
+      "row": 80
+    },
+    {
+      "id": "1c0dd3b00bdc11eba7f7acde48001122",
+      "row": 15
+    },
+    {
+      "id": "064edb0908cd11ebbd93ac1f6bf848b6",
+      "row": 674
+    },
+    {
+      "id": "c1bc7e500bdd11eba7f7acde48001122",
+      "row": 421
+    },
+    {
+      "id": "43c31e26089911ebbd77ac1f6bf848b6",
+      "row": 917
+    },
+    {
+      "id": "3cec35b4091011ebbdadac1f6bf848b6",
+      "row": 293
+    },
+    {
+      "id": "38be3008086a11ebbd5fac1f6bf848b6",
+      "row": 857
+    },
+    {
+      "id": "2330faf1097511ebbdb0ac1f6bf848b6",
+      "row": 211
+    },
+    {
+      "id": "befd7f2008bf11ebbd8aac1f6bf848b6",
+      "row": 739
+    },
+    {
+      "id": "1900f7600baf11ebab90acde48001122",
+      "row": 820
+    },
+    {
+      "id": "acdf3b1e08d411ebbd96ac1f6bf848b6",
+      "row": 600
+    },
+    {
+      "id": "c1139a99088a11ebbd6fac1f6bf848b6",
+      "row": 926
+    },
+    {
+      "id": "ec8167b208a011ebbd78ac1f6bf848b6",
+      "row": 222
+    },
+    {
+      "id": "88cc034008c211ebbd8cac1f6bf848b6",
+      "row": 389
+    },
+    {
+      "id": "149af27608ab11ebbd81ac1f6bf848b6",
+      "row": 763
+    },
+    {
+      "id": "931a85420bdd11eba7f7acde48001122",
+      "row": 767
+    },
+    {
+      "id": "6a4840d608dc11ebbd9cac1f6bf848b6",
+      "row": 195
+    },
+    {
+      "id": "07f2140e0bdc11eba7f7acde48001122",
+      "row": 750
+    },
+    {
+      "id": "076288460bde11eba7f7acde48001122",
+      "row": 82
+    },
+    {
+      "id": "16df4c5a087311ebbd66ac1f6bf848b6",
+      "row": 375
+    },
+    {
+      "id": "37a7af5a0bb011ebab90acde48001122",
+      "row": 679
+    },
+    {
+      "id": "3ac032da0baf11ebab90acde48001122",
+      "row": 546
+    },
+    {
+      "id": "81502a9c08c211ebbd8cac1f6bf848b6",
+      "row": 729
+    },
+    {
+      "id": "979c47d20bdc11eba7f7acde48001122",
+      "row": 711
+    },
+    {
+      "id": "06a649120bdc11eba7f7acde48001122",
+      "row": 810
+    },
+    {
+      "id": "8bc6a73a0bb011ebab90acde48001122",
+      "row": 662
+    },
+    {
+      "id": "3314f9f708c311ebbd8dac1f6bf848b6",
+      "row": 935
+    },
+    {
+      "id": "b8ef144a0bdd11eba7f7acde48001122",
+      "row": 178
+    },
+    {
+      "id": "a66836a00bdb11eba7f7acde48001122",
+      "row": 745
+    },
+    {
+      "id": "b4f937fa08cf11ebbd95ac1f6bf848b6",
+      "row": 633
+    },
+    {
+      "id": "696ce7cd08be11ebbd8aac1f6bf848b6",
+      "row": 155
+    },
+    {
+      "id": "3805416e0bde11eba7f7acde48001122",
+      "row": 296
+    },
+    {
+      "id": "7154c5b40bdb11eba7f7acde48001122",
+      "row": 737
+    },
+    {
+      "id": "9301d39a08c111ebbd8bac1f6bf848b6",
+      "row": 873
+    },
+    {
+      "id": "43eb7b380bde11eba7f7acde48001122",
+      "row": 119
+    },
+    {
+      "id": "d58ede7c086e11ebbd62ac1f6bf848b6",
+      "row": 344
+    },
+    {
+      "id": "e6be34b00bdc11eba7f7acde48001122",
+      "row": 430
+    },
+    {
+      "id": "00f34c7e088311ebbd6dac1f6bf848b6",
+      "row": 985
+    },
+    {
+      "id": "c6243b900bdd11eba7f7acde48001122",
+      "row": 248
+    },
+    {
+      "id": "d323fb0208c011ebbd8aac1f6bf848b6",
+      "row": 441
+    },
+    {
+      "id": "28db126d08c911ebbd92ac1f6bf848b6",
+      "row": 681
+    },
+    {
+      "id": "b3d425c20bdd11eba7f7acde48001122",
+      "row": 951
+    },
+    {
+      "id": "5760bd8208b311ebbd86ac1f6bf848b6",
+      "row": 599
+    },
+    {
+      "id": "28470e820bda11eba7f7acde48001122",
+      "row": 646
+    },
+    {
+      "id": "3733d61a0bde11eba7f7acde48001122",
+      "row": 283
+    },
+    {
+      "id": "fada4867088b11ebbd6fac1f6bf848b6",
+      "row": 708
+    },
+    {
+      "id": "c69fb1bc0bdd11eba7f7acde48001122",
+      "row": 342
+    },
+    {
+      "id": "561a61ae0bdc11eba7f7acde48001122",
+      "row": 560
+    },
+    {
+      "id": "16b4c9fe0bdd11eba7f7acde48001122",
+      "row": 565
+    },
+    {
+      "id": "611ddbf80bdc11eba7f7acde48001122",
+      "row": 721
+    }
+  ],
+  "smoke": [
+    {
+      "id": "178a2b9408d611ebbd98ac1f6bf848b6",
+      "row": 108
+    },
+    {
+      "id": "5bdd3aec087d11ebbd6aac1f6bf848b6",
+      "row": 704
+    },
+    {
+      "id": "dfaed4a408b211ebbd85ac1f6bf848b6",
+      "row": 639
+    },
+    {
+      "id": "583a6e45085c11ebbd5cac1f6bf848b6",
+      "row": 541
+    },
+    {
+      "id": "98f734a60bdd11eba7f7acde48001122",
+      "row": 352
+    }
+  ]
+}
