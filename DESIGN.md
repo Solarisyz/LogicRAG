@@ -70,7 +70,7 @@ LogicRAG/
 |---|---|---|
 | `CorpusChunk` | `chunk_id`、`title`、`text`、`vector_row`、`term_freq`、`doc_len` | 全库的规范段落对象。ID 在固定语料版本内稳定 |
 | `RecallRecord` | `chunk_id`、`first_full_query_no`、`retrieval_events` | 召回片段库按 `chunk_id` 保存一条记录。每次重复召回追加查询轮次、节点 ID 和排名，原文由 ID 引用 |
-| `CacheEntry` | `chunk_id`、`vector_row`、`doc_len`、`term_freq` | Cache 目录项。给语义匹配提供向量行号，给 BM25 提供词频和段落长度 |
+| `CacheEntry` | `chunk_id`、`vector_row` | Cache 目录项。通过共享行号读取语义向量，并从全库 BM25 倒排表筛出该片段的预计算词项权重 |
 | `EvidenceRef` | `chunk_id`、`quote` | 子答案的原文证据。程序检查段落 ID 和引句是否来自本次提供给模型的证据 |
 | `NodeState` | `node_id`、`status`、`answer`、`evidence_refs` | 调度状态，记录各节点是否已有可供下游消费的答案 |
 

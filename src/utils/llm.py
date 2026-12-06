@@ -11,6 +11,10 @@ from dotenv import load_dotenv
 from config.config import LLM_PROVIDERS, ROOT
 
 
+class InvalidModelResponse(RuntimeError):
+    """The request succeeded but the model returned an unusable payload."""
+
+
 @dataclass(frozen=True, slots=True)
 class ChatClient:
     provider: str
@@ -78,22 +82,24 @@ class ChatClient:
             except (URLError, TimeoutError) as error:
                 if attempt == 2:
                     raise RuntimeError(f"Could not reach {self.provider}: {error}") from None
+            except json.JSONDecodeError as error:
+                raise InvalidModelResponse("API response is not valid JSON.") from error
             time.sleep(2 ** attempt)
         try:
             text = payload["choices"][0]["message"]["content"].strip()
         except (AttributeError, IndexError, KeyError, TypeError) as error:
-            raise RuntimeError("Model response has no message text.") from error
+            raise InvalidModelResponse("Model response has no message text.") from error
         if not text:
-            raise RuntimeError("Model returned an empty message.")
+            raise InvalidModelResponse("Model returned an empty message.")
         model = payload.get("model") or self.model
         if not as_json:
             return text, model
         try:
             value = json.loads(text)
         except json.JSONDecodeError as error:
-            raise RuntimeError("Model did not return valid JSON.") from error
+            raise InvalidModelResponse("Model did not return valid JSON.") from error
         if not isinstance(value, dict):
-            raise RuntimeError("Model JSON response must be an object.")
+            raise InvalidModelResponse("Model JSON response must be an object.")
         return value, model
 
 

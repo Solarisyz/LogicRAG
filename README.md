@@ -49,3 +49,19 @@ foreach ($dataset in @('hotpotqa', '2wikimultihopqa')) {
 ```
 
 `smoke` 使用每库 5 道独立联调题。逐题 JSONL 包含初始 DAG、每轮查询和召回段落 ID、证据引句、摘要快照、停止原因与答案得分，旁边保存汇总 JSON。运行失败的题会记录错误，批次有失败时进程返回非零。答案 EM 和 token F1 使用两个数据集官方脚本的归一化口径。 [HotpotQA 评测](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py) · [2WikiMultiHopQA 评测](https://github.com/Alab-NII/2wikimultihop/blob/main/2wikimultihop_evaluate.py)
+
+## 阶段 3 单题召回缓存
+
+在现有 `logic-rag` 执行器上使用 `--cache` 和 `--no-cache` 切换。每题维护自己的召回片段库和缓存目录。目录按段落 ID 指向语料索引的行号，直接复用该行的语义向量和全库 BM25 倒排表。重复召回只追加轮次和排名，原文保留一份。
+
+节点就绪后，缓存侧按同一套 BM25 与语义融合规则选 Top‑3。模型只用候选段落为新事实提供引文，程序核对原文后才接受缓存子答案。有冲突、证据缺失或引文校验失败时，以同一个查询向量查全库 Top‑6。每题最多进行 5 次全库检索，缓存命中不消耗这笔预算。逐题轨迹分别记录缓存候选、命中判定、全库召回和原文引用。
+
+日志分别统计缓存查找、全库检索、LLM 逻辑调用与整题耗时。LLM 调用数按执行器发起次数统计，底层 HTTP 重试计入耗时。
+
+联调时，可以复用关缓存的 JSONL 中已验证的初始 DAG。开启与关闭使用相同的语料、模型和检索权重。
+
+```powershell
+.\.venv\Scripts\python.exe run.py evaluate --dataset hotpotqa --variant logic-rag --split smoke --no-cache --output result/cache-off-hotpotqa.jsonl
+.\.venv\Scripts\python.exe run.py evaluate --dataset hotpotqa --variant logic-rag --split smoke --cache --reuse-plans result/cache-off-hotpotqa.jsonl --output result/cache-on-hotpotqa.jsonl
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```

@@ -1,6 +1,7 @@
 import math
 import re
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -46,13 +47,19 @@ class BM25:
             for term, scores in weights.items()
         }
 
-    def score(self, query: str) -> np.ndarray:
-        scores = np.zeros(self.size, dtype=np.float32)
+    def score(self, query: str, candidate_rows: np.ndarray | None = None) -> np.ndarray:
+        scores = np.zeros(self.size if candidate_rows is None else len(candidate_rows), dtype=np.float32)
         for term in dict.fromkeys(terms(query)):
             posting = self.postings.get(term)
             if posting is not None:
                 rows, weights = posting
-                scores[rows] += weights
+                if candidate_rows is None:
+                    scores[rows] += weights
+                else:
+                    positions = np.searchsorted(rows, candidate_rows)
+                    valid = positions < len(rows)
+                    matches = valid & (rows[positions.clip(max=len(rows) - 1)] == candidate_rows)
+                    scores[matches] += weights[positions[matches]]
         return scores
 
 
@@ -69,16 +76,35 @@ class HybridRetriever:
         self.index = index
         self.encoder = encoder
         self.bm25 = BM25(index.chunks)
+        self.rows_by_chunk_id = {chunk.chunk_id: row for row, chunk in enumerate(index.chunks)}
 
-    def search(self, query: str, top_k: int = FULL_TOP_K) -> list[SearchHit]:
+    def encode_query(self, query: str) -> np.ndarray:
+        return self.encoder.encode([query])[0]
+
+    def search(
+        self, query: str, top_k: int = FULL_TOP_K, *,
+        candidate_rows: Sequence[int] | None = None, query_vector: np.ndarray | None = None,
+    ) -> list[SearchHit]:
         if not query.strip() or top_k < 1:
             raise ValueError("Search requires a nonempty query and positive top_k.")
-        lexical = self.bm25.score(query)
-        dense = self.index.vectors @ self.encoder.encode([query])[0]
+        rows = None
+        if candidate_rows is not None:
+            if len(candidate_rows) == 0:
+                return []
+            rows = np.asarray(sorted(set(candidate_rows)), dtype=np.intp)
+            if rows[0] < 0 or rows[-1] >= len(self.index.chunks):
+                raise ValueError("Candidate rows must belong to the corpus index.")
+        lexical = self.bm25.score(query, rows)
+        vectors = self.index.vectors if rows is None else self.index.vectors[rows]
+        vector = self.encode_query(query) if query_vector is None else query_vector
+        dense = vectors @ vector
         score = SPARSE_WEIGHT * minmax(lexical) + DENSE_WEIGHT * minmax(dense)
         # Corpus rows are sorted by chunk_id, so ties retain the documented order.
-        ordered_rows = np.argsort(-score, kind="stable")[:top_k]
+        ranked_positions = np.argsort(-score, kind="stable")[:top_k]
         return [
-            SearchHit(self.index.chunks[row], float(lexical[row]), float(dense[row]), float(score[row]))
-            for row in ordered_rows
+            SearchHit(
+                self.index.chunks[position if rows is None else rows[position]],
+                float(lexical[position]), float(dense[position]), float(score[position]),
+            )
+            for position in ranked_positions
         ]

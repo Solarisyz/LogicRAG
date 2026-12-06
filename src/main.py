@@ -31,6 +31,8 @@ def main() -> int:
     evaluate.add_argument("--split", choices=("smoke", "evaluation"), default="smoke")
     evaluate.add_argument("--limit", type=int)
     evaluate.add_argument("--output", type=Path)
+    evaluate.add_argument("--cache", action=argparse.BooleanOptionalAction, default=False)
+    evaluate.add_argument("--reuse-plans", type=Path, help="Replay initial DAGs from a previous RAG JSONL.")
     args = parser.parse_args()
 
     try:
@@ -52,7 +54,10 @@ def main() -> int:
         elif args.command == "evaluate":
             from src.evaluation.evaluation import evaluate
 
-            summary = evaluate(args.dataset, args.split, args.variant, args.output, args.limit)
+            summary = evaluate(
+                args.dataset, args.split, args.variant, args.output, args.limit,
+                cache_enabled=args.cache, reuse_plans=args.reuse_plans,
+            )
             emit(summary)
             return 1 if summary["failed"] else 0
         else:

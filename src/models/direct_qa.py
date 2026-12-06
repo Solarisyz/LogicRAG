@@ -20,6 +20,7 @@ def answer_question(client: ChatClient, question: str) -> dict:
         "initial_dag": [],
         "trace": [],
         "full_searches": 0,
+        "llm_calls": 1,
         "stop_reason": "direct_answer",
         "unresolved_nodes": [],
         "response_models": [model],
