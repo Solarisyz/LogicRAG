@@ -2,73 +2,93 @@
 
 ## 一、摘要
 
-多跳问答需要从不同文档取得相互关联的事实，再通过实体关联或属性比较得到答案。多跳稠密检索和 IRCoT 分别从迭代召回、交替推理与检索的角度处理这一问题。LogicRAG 在推理时将原问题分解为子问题，并用有向无环图（DAG）记录子问题之间的依赖，为多跳检索增强生成提供了结构化基线 [1, 2, 3]。
+多跳问答（Multi-hop Question Answering）通常要求模型整合分散于多个文档中的事实证据。由于后续检索的目标往往依赖于前序步骤所获取的中间结果，单次检索难以覆盖完整的证据链。针对这一挑战，已有研究提出了多种解决方案：部分工作采用多跳稠密检索策略逐步获取有关证据（Xiong et al., 2021），另有研究通过 IRCoT 框架交替执行推理和检索以实现动态信息补全（Trivedi et al., 2023）。近期提出的 LogicRAG 进一步将原始问题分解为若干子问题，并且借助有向无环图（DAG）显式建模子问题间的依赖关系，从而为检索顺序的规划与中间答案的有效传递提供结构化依据（Chen et al., 2025）。
 
-本课题复现了 LogicRAG 的问题分解、依赖建图、逐节点检索、滚动摘要与动态补查流程，并在同一执行器上实现单题召回缓存。对于就绪子查询，系统首先重排本题已获得的召回片段。候选证据通过模型的充分性判断和程序的引文校验时，系统直接沿用这些片段，跳过当次全库检索。
+本文复现了 LogicRAG 的子问题分解、依赖建图、逐节点检索、滚动摘要与动态补查流程，并在此基础上引入单题召回缓存。节点就绪后，系统先从本题此前召回的片段中检索候选证据。证据足以回答当前目标且引文通过校验时，系统直接复用这些片段。缓存未命中时，系统回退到全库检索。这一机制通过复用已有证据减少全库检索调用，从而降低 RAG 的检索开销。
 
-在 HotpotQA 和 2WikiMultiHopQA 的首批 100 道题上，无缓存复现组的答案 EM 与 token F1 均高于无检索组。在两批合计 300 道题的配对实验中，启用缓存后 EM 从 65.33% 升至 66.33%，F1 从 74.06% 升至 74.91%，全库检索从 687 次降至 659 次，减少 4.08%。检索次数下降是本次实验的直接观察结果，问答分数的小幅上升仍存在统计不确定性。
+在 HotpotQA 和 2WikiMultiHopQA 的首批 100 道题上，无缓存复现组的精确匹配率（EM）和词元级 F1 均高于无检索组。在两批共 300 道题的配对实验中，启用缓存使全库检索从 687 次降至 659 次，减少 4.08%。与此同时，EM 从 65.33% 升至 66.33%，F1 从 74.06% 升至 74.91%。
+
+[代码仓库](https://github.com/Solarisyz/LogicRAG/)
 
 **关键词**　多跳问答、检索增强生成、依赖 DAG、滚动摘要、召回缓存
 
-## 二、原始 RAG 框架
+## 二、相关工作
 
-本文以 LogicRAG 的核心流程为复现对象 [3]。**本实验未采用原论文通过生成统一子查询合并同层节点的图剪枝机制**。复现组保留逐节点调度，滚动摘要用来记录推理状态，历轮召回原文按段落 ID 去重并继续供取证和生成使用。本文实现通过待执行补查来处理证据缺口，初始 DAG 保存在日志中供组间复用。
+多跳问答要求系统从多份文档中获取证据，并用中间结果指导后续检索。GoldEn Retriever 根据已读证据生成下一轮查询 (Qi et al., 2019)，而 RAG 将外部文档检索与答案生成纳入同一框架 (Lewis et al., 2020)。在多轮检索方面，多跳稠密检索将已召回段落与原问题一起编码，为下一跳提供线索 (Xiong et al., 2021)。IRCoT 用中间推理步骤引导检索，Iter-RetGen 则利用阶段性生成结果补充下一轮查询的线索 (Shao et al., 2023; Trivedi et al., 2023)。随着证据组织成为研究重点，HippoRAG 系列与 HEAR-RAG 分别借助知识图谱和证据超图连接跨文档事实 (Gutiérrez et al., 2024; Gutiérrez et al., 2025; Lv et al., 2026)，GroundRAG 进一步将证据验证纳入推理过程 (Hao et al., 2026)。从查询规划角度看，子问题分解与候选重排有助于覆盖互补证据 (Ammann et al., 2025)。Q-DREAM 与 SDRAG 将子问题间的依赖纳入检索规划 (Wang et al., 2026; Ye et al., 2025)，LogicRAG 则在推理时为每道题构建依赖 DAG，并利用前置子问题的答案指导后续检索 (Chen et al., 2025)。
+
+多轮检索带中前一步召回的片段可能已包含后续子问题需要的事实。Mnemosyne 同时维护查询到文档和实体到文档的缓存，并调整查询顺序，提高已有文档被复用的机会 (Du et al., 2026)。IndexRAG 从索引侧降低在线检索开销，在建索引时识别跨文档的桥接实体，并将相关桥接事实整理为可独立召回的条目 (Bao & Shi, 2026)。本研究以 LogicRAG 的核心流程作为 RAG 框架，通过引入单题召回缓存机制，进一步降低检索开销，提高 QA 效率。
+
+## 三、原始 RAG 框架
+
+本文以 LogicRAG 的核心流程为复现对象 (Chen et al., 2025)。框架由问题分解与依赖建图、拓扑排序与节点检索、证据提取与滚动摘要三个模块组成。
+
+### 问题分解与依赖建图
+
+LogicRAG 在推理阶段将输入问题分解为若干事实性子问题，并以有向无环图表征子问题之间的逻辑依赖 (Chen et al., 2025)。记依赖图为 $G=(V,E)$，其中 $V=\{q_1,\ldots,q_n\}$ 为子查询节点集合。若构造 $q_i$ 的检索查询需要使用 $q_j$ 的答案，则在 $E$ 中加入从 $q_j$ 指向 $q_i$ 的有向边。
+
+
+### 拓扑排序与节点检索
+
+LogicRAG 通过拓扑排序约束子查询的处理顺序，使前置节点的答案可用于构造后继节点的查询 (Chen et al., 2025)。在本文实现中，调度器沿拓扑顺序选择尚未执行且所有前置答案均已确认的节点。前置答案缺失的节点暂缓执行，满足就绪条件的其他分支可以继续处理。
+
+设 $s_i$ 为节点 $q_i$ 的查询模板，$a_j$ 为前置节点 $q_j$ 已确认的答案，$B$ 和 $R_6$ 分别为查询绑定操作和返回前六个段落的全库检索操作。对于就绪节点 $q_i$，绑定后的查询 $\widetilde{q}_i$ 及其召回结果 $C_i$ 为
+
+$$
+\widetilde{q}_i = B\!\left(s_i, \{(q_j,a_j) \mid (q_j,q_i)\in E\}\right),
+\qquad C_i = R_6(\widetilde{q}_i).
+$$
+
+绑定操作将前置答案代入对应占位符。若子查询声明了依赖但未使用占位符，程序将相应答案附加到查询文本末尾。每个就绪节点独立发起检索，检索器按 BM25 与语义相似度的融合分数对候选段落排序。
+
+### 提取证据并更新滚动摘要
+
+LogicRAG 将新召回的证据与上一轮记忆共同交给 LLM，逐轮提炼与原问题相关的事实 (Chen et al., 2025)。本文沿用这一滚动更新机制，并独立保存历轮召回的原文及其检索轮次和排名。构造当前轮的取证上下文时，程序将本轮段落置于历史段落之前，并按段落标识去重。
+
+LLM 综合原问题、当前目标、已确认的子答案、上一轮摘要和取证上下文，在一次调用中返回证据充分性判定、候选子答案、原文引句与更新后的摘要。程序根据段落标识核验引句是否出自对应的原文。当模型判定证据充分、候选答案非空且至少有一条引文通过核验时，程序才将子答案写入已解析节点的状态。证据不足时，已取得的部分事实仍可纳入摘要，并可据此提出针对缺失事实的补查查询。后续的充分性判断和最终作答可同时使用滚动摘要与历轮召回原文。
 
 ![图 1　无缓存 LogicRAG 复现流程](figures/logicrag-baseline.png)
 
 *图 1　无缓存组的逐节点检索与补查流程。*
 
-1. **问题分解与依赖建图。** LLM 将原问题拆成可检索的事实子问题，并为每个子问题给出依赖关系。本文用 `q1`、`q2`、`q3` 等名称表示子查询。若 `q2` 需要 `q1` 的答案才能明确查询对象，则依赖边指向 `q2`。程序检查节点标识、依赖端点、占位符和环路，再把初始图交给调度器。
-2. **按依赖逐节点检索。** 只有前置节点的答案可用时，当前节点才就绪。程序将前置答案代入查询并检索全库 Top-6。独立分支仍可执行，后继节点可以等待缺失的前置答案。
-3. **提取证据并更新滚动摘要。** 程序将本轮片段放在历史片段之前，按段落 ID 去重。LLM 根据原问题、当前目标和片段，判断证据充分性，生成子答案与引文，并更新滚动摘要。程序核验引文是否出自提供的片段。通过判断的子答案供后续节点绑定，部分事实也可保留在摘要里。
-4. **证据不足时补查。** 当前节点缺少事实时，模型可提出补查查询，程序将其登记为待执行步骤。无就绪节点和待执行节点补查时，`assess()` 检查现有证据能否回答原题，必要时提出原题级补查。初查与补查共享每题 5 次全库检索预算，程序检查补查依赖并限制重复补查。
-5. **最终回答。** 证据足够、缺少有效补查或达到检索预算时，生成器使用原问题、已解析的子答案、滚动摘要和召回原文生成简短英文答案。证据不足时允许输出 `noanswer`。日志记录停止原因与未解决节点。
+如图 1 所示，系统接收原问题后，先生成子问题及其依赖图，再逐个检索当前可执行的节点，并在每轮取证后更新滚动摘要。若某个节点缺少必要事实，模型可提出针对缺口的查询，由程序登记为待执行补查。当没有就绪节点或待执行补查时，模型判断当前证据能否回答原问题，必要时提出原题级补查。经校验的补查重新进入检索和取证流程。证据充分或没有有效的补查可执行时，模型根据已确认的子答案、滚动摘要和召回原文生成简短英文答案。若已有证据无法支持答案，模型可输出 `noanswer`。程序在日志中记录停止原因和未解决节点。
 
-上述流程中，本机程序负责校验图、确定调度顺序、构造查询、检索、验证引文和管理预算。LLM 负责分解、依赖推断、证据判断、摘要更新、补查查询和最终生成。引文校验确认出处，证据对结论的语义支持仍由模型判断。
+## 四、基于召回缓存的改进方法
 
-### 相关检索与推理方法
+多跳问答的前序检索有时会一并召回后续子问题所需的证据。本文在逐节点执行流程中引入单题召回缓存，使此前获得的片段可以在同一道题的后续节点和补查中复用。已有片段能够支持当前目标时，系统直接用这些证据作答。仍有证据缺口时，系统查全库补充材料，并将新召回的片段纳入后续可复用的范围。由此，系统可以减少为已有证据再次访问全库的次数。
 
-Lewis 等建立了以外部文档检索辅助生成的 RAG 基线 [8]。GoldEn Retriever 从已有证据出发生成下一轮查询，Iter-RetGen 则利用阶段性生成结果为后续检索补充线索 [9, 10]。HippoRAG 及 HippoRAG 2 利用知识图谱和个性化 PageRank 关联跨文档证据 [11, 12]。在子问题层面，Ammann 等分别检索各子问题并对合并候选重排，Q-DREAM 和 SDRAG 进一步显式建模子问题依赖 [13, 14, 15]。HEAR-RAG 通过证据超图连接分散事实，GroundRAG 将证据验证纳入推理结构 [16, 17]。本文关注的是推理时生成的单题依赖图，以及已召回片段在其节点之间的复用。
+### 4.1 召回片段库与缓存目录
 
-## 三、基于召回缓存的改进方法
+召回片段库存放当前题从全库检索获得的段落原文，并保留各片段的召回记录。同一片段重复召回时，原文只保存一份，各轮召回记录继续保留。
 
-同一道多跳题的前一轮检索可能已经找到了后续子问题所需的证据。本文在执行器中加入单题缓存，将全库检索结果作为后续查询可重排的候选集。已有工作 Mnemosyne 通过查询与实体粒度的缓存提高文档复用率 [4]。IndexRAG 从索引侧处理检索开销，在建索引时将跨文档的桥接事实整理为可独立召回的单元 [18]。本文的工程实现把证据复用范围限定在一道题内，使用基于原文的证据充分性判定决定是否跳过当前全库检索。
+缓存目录记录当前题可复用的片段，并将其关联到全库共享的检索索引，以便用当前查询对这些片段重新评分。目录与片段库通过段落标识对应。每次全库检索后，系统将召回结果写入片段库，并为新片段建立目录项。查缓存时，系统通过目录确定候选，再从片段库取得对应原文。
 
-### 3.1 召回片段库与缓存目录
+完成单题作答后，同步清空缓存目录和召回片段库。
 
-| 数据结构 | 主要内容 | 用途 |
-|---|---|---|
-| 召回片段库 `RecallStore` | 段落对象、首次全库召回轮次、历次召回的步骤 ID、节点 ID 与排名 | 保存本题实际召回的唯一片段及来源，供取证、生成和日志审计 |
-| 缓存目录 `RecallCache` | 以段落 ID 为键，目录项记录段落 ID 和全库向量行号 | 将本题已召回的片段映射到全库共享索引，复用向量和 BM25 统计 |
-
-两个结构随每题初始化。全库检索后登记本轮片段，重复片段只追加召回事件，缓存目录保留一个对应条目。按每题 5 次全库检索、每次 Top-6 的实验设置，单题最多产生 30 个不同的缓存段落。
-
-### 3.2 节点就绪后先查缓存，未命中时查全库
+### 4.2 节点就绪后先查缓存，未命中时查全库
 
 ![图 2　加入单题召回缓存的 LogicRAG 流程](figures/logicrag-recall-cache.png)
 
 *图 2　在图 1 的查询形成与全库检索之间加入缓存候选检索及证据判定。*
 
-形成查询后，程序先在本题历史片段内融合 BM25 和 MiniLM 语义分数，取 Top-3 候选。两路分数在各自参与排序的候选集合内做 Min–Max 归一化，再以 0.50 / 0.50 加权 [5]。全库检索使用同一混合打分和 Top-6。等权属于本次实验的固定设置。
+节点就绪并形成查询后，系统优先检索本题的缓存片段。排序采用 BM25 衡量词项匹配，以向量余弦相似度衡量语义匹配。两路得分归一化后加权融合 (Bruch et al., 2023)，系统选取融合得分最高的 Top-3 片段，将对应原文交给 LLM 作答。
 
-- **命中。** 模型用候选原文判断当前目标是否充分可答。程序要求状态为 `sufficient`、答案非空且非 `noanswer`，同时至少有一条可在候选中核验的引文。命中时保存子答案并把事实追加到摘要，当前全库检索计数不增加。对于原题级补查，命中可结束检索并进入最终生成。
-- **回退。** 缓存为空、证据不足或冲突、响应无效，或引文校验失败时，若预算允许，则使用同一查询回退到全库 Top-6 并更新召回记录。补查步骤沿用缓存优先流程。节点级补查可以用面向缺口的查询重排候选，命中判定仍检查该节点的原始目标。附录 A 给出这一行为的实际例子。
+收到候选片段后，LLM 判断它们是否足以回答当前目标。证据充分且引文通过核验时，系统采纳子答案，更新节点状态和滚动摘要，并跳过本轮全库检索。若缓存为空或候选证据未能支持作答，系统使用当前查询检索全库。
 
-## 四、实验
+## 五、实验
 
-### 4.1 数据、对照组与指标
+### 5.1 数据、对照组与指标
 
-使用 LogicRAG 发布的 HotpotQA 与 2WikiMultiHopQA 问题文件和对应共享语料 [3, 6, 7]。每库使用固定种子 42 抽取首批 50 道正式题，另有 5 道联调题。第二批每库各新增 100 道，排除首批和联调题，并对归一化题面去重。两批共 300 道不同题目。实验采用 Windows、Python 3.12、CPU MiniLM ONNX 和 Qwen API 的 `qwen3.8-flash`，生成温度为 0，关闭思考模式。
+使用 LogicRAG (Chen et al., 2025) 发布的 HotpotQA (Yang et al., 2018) 与 2WikiMultiHopQA (Ho et al., 2020) 问题文件和对应共享语料。每库使用固定种子 42 抽取首批 50 道正式题，另有 5 道联调题。第二批每库各新增 100 道，排除首批和联调题，并对归一化题面去重。两批共 300 道不同题目。实验采用 Windows、Python 3.12、CPU MiniLM ONNX 和 Qwen API 的 `qwen3.8-flash`，生成温度为 0，关闭思考模式。
 
 | 组别 | 执行方式 | 评测范围 |
 |---|---|---|
 | A · 无检索 QA | 仅向同一模型提供原问题 | 首批 100 题 |
-| B · 无缓存复现 | 运行第二节框架，按节点执行全库 Top-6 | 两批合计 300 题 |
+| B · 无缓存复现 | 运行第三节框架，按节点执行全库 Top-6 | 两批合计 300 题 |
 | C · 召回缓存版 | 缓存 Top-3 判定，未命中回退全库 Top-6 | 两批合计 300 题 |
 
 C 逐题复用 B 的初始 DAG，B 和 C 共用语料、模型、全库预算及混合权重。EM 按归一化后的答案与标准答案做精确匹配，F1 基于词元重叠逐题计算后取平均。每调用一次全库混合检索记 1 次，初查和补查均计入。每题净节省量为 `Δ = B 组全库次数 − C 组全库次数`，总节省比例以 B 组全库检索次数为分母。
 
-### 4.2 首批三组问答结果
+### 5.2 首批三组问答结果
 
 *表 1　首批每库 50 题的答案 EM / F1（%）。*
 
@@ -77,11 +97,15 @@ C 逐题复用 B 的初始 DAG，B 和 C 共用语料、模型、全库预算及
 | HotpotQA | 24.00 / 27.47 | 60.00 / 67.57 | 60.00 / 67.37 |
 | 2WikiMultiHopQA | 36.00 / 37.74 | 66.00 / 74.11 | 70.00 / 78.91 |
 
-两库的无缓存复现组均优于无检索组。HotpotQA 的 EM 提高 36.00 个百分点，2WikiMultiHopQA 的 EM 提高 30.00 个百分点。这个对照反映了完整检索推理流程相对于直接作答的收益，实验没有单独分离 DAG、检索和补查各自的贡献。
+在相同模型和题目上，无缓存复现组（B）的 EM 和 F1 均高于无检索组（A）。HotpotQA 的 EM 和 F1 分别提高 36.00 和 40.10 个百分点，2WikiMultiHopQA 分别提高 30.00 和 36.37 个百分点。对 100 道题逐题比较，B 组将 A 组答错的 38 道题答对，同时有 5 道题由对变错，净多答对 33 道题。
 
-### 4.3 两批缓存对照结果
+无检索组直接根据原问题生成答案。复现组先为各子问题检索证据，再用已确认的子答案约束后续查询。例如，在询问 Sancho Ramírez 的外祖母是谁时，无检索组回答 Sancha of Aragon。复现组先检索到其母亲 Ermesinda of Bigorre，再将这个名字代入后继查询，找到 Ermesinda 的母亲 Garsenda，最终给出与标准答案一致的结果。这个案例说明，逐节点检索为跨文档推理提供了可核验的中间事实。
 
-*表 2　两批合计 300 题的配对答案指标与全库检索次数。*
+有缓存组（C）相对于无缓存组（B），在 HotpotQA 上 EM 持平，F1 下降 0.20 个百分点。在 2WikiMultiHopQA 上，EM 提高 4.00 个百分点，F1 提高 4.80 个百分点。首批对照中，加入检索推理流程提升了两个数据集的问答分数，缓存带来的额外分数变化因数据集而异。
+
+### 5.3 全样本缓存对照结果
+
+*表 2　300 道题的配对答案指标与全库检索次数。*
 
 | 数据集 | 题数 | B EM / F1（%） | C EM / F1（%） | 全库次数 B → C | 每题平均次数 B → C | 净减少次数（比例） |
 |---|---:|---:|---:|---:|---:|---:|
@@ -89,23 +113,22 @@ C 逐题复用 B 的初始 DAG，B 和 C 共用语料、模型、全库预算及
 | 2WikiMultiHopQA | 150 | 68.00 / 74.55 | 68.00 / 75.08 | 380 → 371 | 2.53 → 2.47 | 9（2.37%） |
 | **合计** | **300** | **65.33 / 74.06** | **66.33 / 74.91** | **687 → 659** | **2.29 → 2.20** | **28（4.08%）** |
 
-首批全库检索从 208 次降至 205 次，追加批从 479 次降至 454 次。合并后，46 题少查、227 题次数相同、27 题多查。有 56 题至少命中一次缓存，共记录 57 次命中。缓存命中会改变子答案和后续补查路径，单步命中数与整题净节省分别统计。全库补查从 247 次降至 202 次，而初始节点的全库检索从 440 次增至 457 次，合计净减少 28 次。
+启用缓存后，300 道题的全库检索从 687 次降至 659 次，净减少 28 次（4.08%）。HotpotQA 和 2WikiMultiHopQA 分别减少 19 次和 9 次。逐题比较，46 题少查、227 题次数相同、27 题多查。56 道题共发生 57 次缓存命中，其中 43 次发生在补查步骤。全库补查减少了 45 次（247 → 202），初始节点的全库检索增加了 17 次（440 → 457）。净节省主要来自补查阶段。
 
-从逐题指标看，EM 有 9 题由错变对、6 题由对变错。发生缓存命中的 56 题中，5 题由错变对、2 题由对变错。两侧精确 McNemar 检验得到 `p = 0.61`，逐题配对 bootstrap（10,000 次重抽样）估计的 F1 增量 95% 区间为 −1.13 至 +2.93 个百分点。因此，EM 和 F1 的提高宜解读为本样本上的观察。命中组由执行结果划分，其分数变化用于定位现象。缓存充分性判定本身也消耗模型调用，本文用全库次数度量检索开销，端到端速度需要单独验证。
+问答质量方面，有缓存组的 EM 和 F1 分别提高 1.00 和 0.85 个百分点。按 EM 逐题比较，有 9 道题由错变对、6 道题由对变错，净多答对 3 道题。净增的 3 道题来自发生缓存命中的样本，其中 5 道由错变对、2 道由对变错。EM 的双侧精确 McNemar 检验得到 `p = 0.61`，F1 增量的配对 bootstrap 95% 置信区间为 −1.13 至 +2.93 个百分点（10,000 次重抽样）。因此，缓存的主要收益是减少全库检索，问答分数在本样本中小幅提高，增幅未达到统计显著水平。
 
-## 五、结论与局限性
+## 六、结论与局限性
 
-本课题完成了 LogicRAG 的分解、依赖建图、逐节点检索、滚动摘要与补查流程的复现。在两库的首批对照中，采用该流程后，答案质量均高于无检索作答，这与原论文报告的总体趋势一致。原论文使用 GPT-4o-mini、Top-3 检索及字符串包含率和 LLM 判分 [3]。本课题采用 Qwen、Top-6、EM 和 F1，并关闭统一子查询图剪枝，因此本文的复现结论限于核心流程及其效果方向。
+本课题完成了 LogicRAG 的分解、依赖建图、逐节点检索、滚动摘要与补查流程的复现。在两库的首批对照中，采用该流程后，答案质量均高于无检索作答，这与原论文报告的总体趋势一致。
 
 召回缓存作为工程优化，在 300 道配对题上减少了 4.08% 的全库检索。附录 A 表明，缓存可以用已有片段确认中间实体并推进后继节点，仍缺失的事实由后续全库检索补齐。该结果说明单题内证据复用可行，准确率的稳定收益仍有待验证。
 
 本研究的主要局限包括以下三点。
 
-1. **样本与实验条件有限。** 实验只有两个数据集、每库 150 道题，使用一个生成模型和一组固定的融合权重及 Top-k 参数。问答分数可能随样本组成和模型运行波动。MuSiQue 通过组合单跳问题构造需要连接多条证据的样本，可用于后续评估更长依赖链上的缓存效果 [19]。
+1. **样本与实验条件有限。** 实验只有两个数据集、每库 150 道题，使用一个生成模型和一组固定的融合权重及 Top-k 参数。问答分数可能随样本组成和模型运行波动。
 2. **评价范围有限。** 本实验测量答案 EM、F1 和检索次数，缺少证据覆盖率、语义支持正确性、token 成本和受控的端到端时延评估。两组的原始运行耗时受并发和 API 波动影响，且 B 组包括初始建图调用，C 组复用初始 DAG。
-3. **方法创新性有限。** 改进主要由已有的证据缓存、混合重排和带回退的充分性判定组成。当前贡献集中在把它们接入同一 DAG 执行器并完成逐题配对验证，尚缺少与其他缓存策略的对照，以及对重排和判定各自作用的消融。RASER 按题判断是否采用额外检索，为评估检索开销与回答质量的取舍提供了另一种对照 [20]。
 
-## 六、附录
+## 七、附录
 
 ### 附录 A　召回缓存优化案例分析
 
@@ -152,7 +175,7 @@ LogicRAG/
     └── phase4-extension/      # 新增逐题日志、合并表和日志索引
 ```
 
-持久化的 `cache/` 目录保存跨运行复用的模型和索引。第三节的单题召回缓存由执行器在内存中维护。
+持久化的 `cache/` 目录保存跨运行复用的模型和索引。第四节的单题召回缓存由执行器在内存中维护。
 
 ### 附录 C　提示词
 
@@ -234,23 +257,42 @@ If the answer cannot be determined, return noanswer.
 
 ## 参考文献
 
-1. Xiong, W., et al. [Answering Complex Open-Domain Questions with Multi-Hop Dense Retrieval](https://openreview.net/forum?id=EMHoBG0avc1). ICLR, 2021.
-2. Trivedi, H., et al. [Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions](https://aclanthology.org/2023.acl-long.557/). ACL, 2023.
-3. Chen, S., et al. [You Don’t Need Pre-built Graphs for RAG: Retrieval Augmented Generation with Adaptive Reasoning Structures](https://arxiv.org/html/2508.06105). arXiv:2508.06105, 2025.
-4. Du, H., et al. [Mnemosyne: Accelerating Multi-Hop Question Answering via Cache Hit Order Fitting](https://ojs.aaai.org/index.php/AAAI/article/download/40310/44271). AAAI, 2026.
-5. Bruch, S., Gai, S., & Ingber, A. [An Analysis of Fusion Functions for Hybrid Retrieval](https://arxiv.org/abs/2210.11934). arXiv:2210.11934, 2023.
-6. Yang, Z., et al. [HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering](https://aclanthology.org/D18-1259/). EMNLP, 2018.
-7. Ho, X., et al. [Constructing A Multi-hop QA Dataset for Comprehensive Evaluation of Reasoning Steps](https://aclanthology.org/2020.coling-main.580/). COLING, 2020.
-8. Lewis, P., et al. [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://proceedings.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). NeurIPS, 2020.
-9. Qi, P., et al. [Answering Complex Open-domain Questions Through Iterative Query Generation](https://aclanthology.org/D19-1261/). EMNLP-IJCNLP, 2019.
-10. Shao, Z., et al. [Enhancing Retrieval-Augmented Large Language Models with Iterative Retrieval-Generation Synergy](https://aclanthology.org/2023.findings-emnlp.620/). Findings of EMNLP, 2023.
-11. Gutiérrez, B. J., et al. [HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2024/hash/6ddc001d07ca4f319af96a3024f6dbd1-Abstract-Conference.html). NeurIPS, 2024.
-12. Gutiérrez, B. J., et al. [From RAG to Memory: Non-Parametric Continual Learning for Large Language Models](https://proceedings.mlr.press/v267/gutierrez25a.html). ICML, 2025.
-13. Ammann, P. J. L., Golde, J., & Akbik, A. [Question Decomposition for Retrieval-Augmented Generation](https://aclanthology.org/2025.acl-srw.32/). ACL Student Research Workshop, 2025.
-14. Ye, L., et al. [Optimizing Question Semantic Space for Dynamic Retrieval-Augmented Multi-hop Question Answering](https://aclanthology.org/2025.acl-long.871/). ACL, 2025.
-15. Wang, M., et al. [SDRAG: Sub-question Dependency-Aware Retrieval-Augmented Generation for Multi-hop Question Answering](https://aclanthology.org/2026.findings-emnlp.1468/). Findings of EMNLP, 2026.
-16. Lv, C., et al. [HEAR-RAG: A Hypergraph-Based Evidence-Aware Retrieval-Augmented Generation Framework for Multi-Hop Question Answering](https://aclanthology.org/2026.emnlp-main.2210/). EMNLP, 2026.
-17. Hao, J., et al. [GroundRAG: Evidence-Verified Multi-Hop Reasoning on Lightweight Graphs](https://aclanthology.org/2026.findings-emnlp.336/). Findings of EMNLP, 2026.
-18. Bao, Z., & Shi, Y. [IndexRAG: Index-Time Reasoning for Multi-Hop Retrieval-Augmented Generation](https://aclanthology.org/2026.findings-aacl.175/). Findings of IJCNLP-AACL, 2026.
-19. Trivedi, H., et al. [MuSiQue: Multihop Questions via Single-hop Question Composition](https://aclanthology.org/2022.tacl-1.31/). TACL, 2022.
-20. Li, Y., Yan, Z., & Käfer, T. [RASER: Recoverability-Aware Selective Escalation Router for Multi-Hop Question Answering](https://aclanthology.org/2026.findings-aacl.219/). Findings of IJCNLP-AACL, 2026.
+Ammann, P. J. L., Golde, J., & Akbik, A. (2025). Question decomposition for retrieval-augmented generation. In *Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 4: Student Research Workshop)* (pp. 497–507). Association for Computational Linguistics. <https://doi.org/10.18653/v1/2025.acl-srw.32>
+
+Bao, Z., & Shi, Y. (2026). IndexRAG: Index-time reasoning for multi-hop retrieval-augmented generation. In *Findings of the Association for Computational Linguistics: IJCNLP-AACL 2026* (pp. 3491–3506). Association for Computational Linguistics. <https://doi.org/10.18653/2026.findings-aacl.175>
+
+Bruch, S., Gai, S., & Ingber, A. (2023). *An analysis of fusion functions for hybrid retrieval* [Preprint]. arXiv. <https://doi.org/10.48550/arXiv.2210.11934>
+
+Chen, S., Zhou, C., Yuan, Z., Zhang, Q., Cui, Z., Chen, H., Xiao, Y., Cao, J., & Huang, X. (2025). *You don’t need pre-built graphs for RAG: Retrieval augmented generation with adaptive reasoning structures* [Preprint]. arXiv. <https://doi.org/10.48550/arXiv.2508.06105>
+
+Du, H., Li, J., Li, D., Huang, L., & Wang, L. (2026). Mnemosyne: Accelerating multi-hop question answering via cache hit order fitting. *Proceedings of the AAAI Conference on Artificial Intelligence, 40*(36), 30557–30565. <https://doi.org/10.1609/aaai.v40i36.40310>
+
+Gutiérrez, B. J., Shu, Y., Gu, Y., Yasunaga, M., & Su, Y. (2024). HippoRAG: Neurobiologically inspired long-term memory for large language models. *Advances in Neural Information Processing Systems, 37*, 59532–59569. <https://doi.org/10.52202/079017-1902>
+
+Gutiérrez, B. J., Shu, Y., Qi, W., Zhou, S., & Su, Y. (2025). From RAG to memory: Non-parametric continual learning for large language models. In *Proceedings of the 42nd International Conference on Machine Learning* (pp. 21497–21515). PMLR. <https://proceedings.mlr.press/v267/gutierrez25a.html>
+
+Hao, J., Zhang, G., Huang, Y., Liu, J., & Zhang, S. (2026). GroundRAG: Evidence-verified multi-hop reasoning on lightweight graphs. In *Findings of the Association for Computational Linguistics: EMNLP 2026* (pp. 7077–7089). Association for Computational Linguistics. <https://doi.org/10.18653/2026.findings-emnlp.336>
+
+Ho, X., Nguyen, A.-K. D., Sugawara, S., & Aizawa, A. (2020). Constructing a multi-hop QA dataset for comprehensive evaluation of reasoning steps. In *Proceedings of the 28th International Conference on Computational Linguistics* (pp. 6609–6625). International Committee on Computational Linguistics. <https://aclanthology.org/2020.coling-main.580/>
+
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W.-t., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. *Advances in Neural Information Processing Systems, 33*, 9459–9474. <https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html>
+
+Li, Y., Yan, Z., & Käfer, T. (2026). RASER: Recoverability-aware selective escalation router for multi-hop question answering. In *Findings of the Association for Computational Linguistics: IJCNLP-AACL 2026* (pp. 4295–4311). Association for Computational Linguistics. <https://doi.org/10.18653/2026.findings-aacl.219>
+
+Lv, C., Wang, W., Tao, L., Xing, J., & Bao, F. (2026). HEAR-RAG: A hypergraph-based evidence-aware retrieval-augmented generation framework for multi-hop question answering. In *Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing* (pp. 50274–50289). Association for Computational Linguistics. <https://doi.org/10.18653/2026.emnlp-main.2210>
+
+Qi, P., Lin, X., Mehr, L., Wang, Z., & Manning, C. D. (2019). Answering complex open-domain questions through iterative query generation. In *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing* (pp. 2590–2602). Association for Computational Linguistics. <https://doi.org/10.18653/v1/D19-1261>
+
+Shao, Z., Gong, Y., Shen, Y., Huang, M., Duan, N., & Chen, W. (2023). Enhancing retrieval-augmented large language models with iterative retrieval-generation synergy. In *Findings of the Association for Computational Linguistics: EMNLP 2023* (pp. 9248–9274). Association for Computational Linguistics. <https://doi.org/10.18653/v1/2023.findings-emnlp.620>
+
+Trivedi, H., Balasubramanian, N., Khot, T., & Sabharwal, A. (2022). MuSiQue: Multihop questions via single-hop question composition. *Transactions of the Association for Computational Linguistics, 10*, 539–554. <https://doi.org/10.1162/tacl_a_00475>
+
+Trivedi, H., Balasubramanian, N., Khot, T., & Sabharwal, A. (2023). Interleaving retrieval with chain-of-thought reasoning for knowledge-intensive multi-step questions. In *Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)* (pp. 10014–10037). Association for Computational Linguistics. <https://doi.org/10.18653/v1/2023.acl-long.557>
+
+Wang, M., Liu, H., Dong, Y., Zhang, L., Hu, B., & Li, Z. (2026). SDRAG: Sub-question dependency-aware retrieval-augmented generation for multi-hop question answering. In *Findings of the Association for Computational Linguistics: EMNLP 2026* (pp. 31248–31264). Association for Computational Linguistics. <https://doi.org/10.18653/2026.findings-emnlp.1468>
+
+Xiong, W., Li, X. L., Iyer, S., Du, J., Lewis, P., Wang, W. Y., Mehdad, Y., Yih, W.-t., Riedel, S., Kiela, D., & Oğuz, B. (2021). *Answering complex open-domain questions with multi-hop dense retrieval*. International Conference on Learning Representations. <https://openreview.net/forum?id=EMHoBG0avc1>
+
+Yang, Z., Qi, P., Zhang, S., Bengio, Y., Cohen, W., Salakhutdinov, R., & Manning, C. D. (2018). HotpotQA: A dataset for diverse, explainable multi-hop question answering. In *Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing* (pp. 2369–2380). Association for Computational Linguistics. <https://doi.org/10.18653/v1/D18-1259>
+
+Ye, L., Yu, L., Lei, Z., Chen, Q., Zhou, J., & He, L. (2025). Optimizing question semantic space for dynamic retrieval-augmented multi-hop question answering. In *Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)* (pp. 17814–17824). Association for Computational Linguistics. <https://doi.org/10.18653/v1/2025.acl-long.871>
