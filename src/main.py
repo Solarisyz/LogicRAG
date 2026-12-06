@@ -33,6 +33,10 @@ def main() -> int:
     evaluate.add_argument("--output", type=Path)
     evaluate.add_argument("--cache", action=argparse.BooleanOptionalAction, default=False)
     evaluate.add_argument("--reuse-plans", type=Path, help="Replay initial DAGs from a previous RAG JSONL.")
+    evaluate.add_argument("--workers", type=int, default=1, help="Concurrent questions within this run.")
+    evaluate.add_argument("--resume-from", type=Path, help="Copy completed rows from a compatible run and retry the rest.")
+    report = commands.add_parser("report", help="Audit the full phase 4 runs and write their report.")
+    report.add_argument("--directory", type=Path, default=Path("result/phase4"))
     args = parser.parse_args()
 
     try:
@@ -57,9 +61,15 @@ def main() -> int:
             summary = evaluate(
                 args.dataset, args.split, args.variant, args.output, args.limit,
                 cache_enabled=args.cache, reuse_plans=args.reuse_plans,
+                workers=args.workers, resume_from=args.resume_from,
             )
             emit(summary)
             return 1 if summary["failed"] else 0
+        elif args.command == "report":
+            from src.evaluation.report import make_report
+
+            make_report(args.directory)
+            emit({"report": str((args.directory / "REPORT.md").resolve())})
         else:
             from src.retrieval.corpus import CorpusIndex
             from src.retrieval.minilm import MiniLM

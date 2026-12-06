@@ -65,3 +65,30 @@ foreach ($dataset in @('hotpotqa', '2wikimultihopqa')) {
 .\.venv\Scripts\python.exe run.py evaluate --dataset hotpotqa --variant logic-rag --split smoke --cache --reuse-plans result/cache-off-hotpotqa.jsonl --output result/cache-on-hotpotqa.jsonl
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
+
+## 阶段 4 正式实验
+
+正式实验使用两个数据集各自冻结的 50 道题。每库运行无检索 QA、无缓存 LogicRAG 和缓存版，共 300 次单题运行。缓存版逐题复用无缓存组的初始 DAG。将 Qwen 的 Key 和 Base URL 保存在本机 `.env`，并使用同一个模型配置运行三组。
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$env:LOGICRAG_LLM_PROVIDER = 'qwen'
+$env:LOGICRAG_LLM_MODEL = 'qwen3.8-flash'
+$runDir = 'result/phase4'
+foreach ($dataset in @('hotpotqa', '2wikimultihopqa')) {
+    $direct = Join-Path $runDir "$dataset-direct-qa.jsonl"
+    $baseline = Join-Path $runDir "$dataset-logic-rag.jsonl"
+    $cached = Join-Path $runDir "$dataset-cache-rag.jsonl"
+    & $python run.py evaluate --dataset $dataset --variant direct-qa --split evaluation --output $direct
+    if ($LASTEXITCODE -ne 0) { throw "Direct QA did not complete for $dataset" }
+    & $python run.py evaluate --dataset $dataset --variant logic-rag --split evaluation --no-cache --workers 3 --output $baseline
+    if ($LASTEXITCODE -ne 0) { throw "LogicRAG did not complete for $dataset" }
+    & $python run.py evaluate --dataset $dataset --variant logic-rag --split evaluation --cache --workers 3 --reuse-plans $baseline --output $cached
+    if ($LASTEXITCODE -ne 0) { throw "Cached LogicRAG did not complete for $dataset" }
+}
+& $python run.py report --directory $runDir
+```
+
+单题结束即写入 JSONL，便于保留已完成结果。需要恢复失败或中断的批次时，保留原参数，将旧 JSONL 作为 `--resume-from`，并用新的 `--output` 文件名，例如 `hotpotqa-logic-rag-retry.jsonl`。复用 DAG 时，缓存组的 `--reuse-plans` 指向无缓存组最终完整的 JSONL。
+
+`report` 验证正式题目、答案指标、初始 DAG 配对、缓存候选、引文出处和全库计数，生成 `REPORT.md`、`summary.json` 与 `frozen-config.json`。其中耗时按每题记录，受并发及 API 波动影响。
