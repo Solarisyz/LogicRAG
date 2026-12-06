@@ -1,0 +1,20 @@
+{
+  "dataset": "hotpotqa",
+  "split": "smoke",
+  "variant": "cache-rag",
+  "provider": "qwen",
+  "requested_model": "qwen3.8-flash",
+  "total": 5,
+  "completed": 5,
+  "failed": 0,
+  "em_percent": 20.0,
+  "f1_percent": 34.44,
+  "total_full_searches": 15,
+  "cache_enabled": true,
+  "total_cache_lookups": 15,
+  "total_cache_hits": 0,
+  "reuse_plans": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-hotpotqa-logic-rag.jsonl",
+  "full_top_k": 6,
+  "max_full_searches": 5,
+  "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase3-hotpotqa-cache-on.jsonl"
+}

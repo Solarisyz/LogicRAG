@@ -1,0 +1,23 @@
+{
+  "dataset": "2wikimultihopqa",
+  "split": "extension",
+  "variant": "logic-rag",
+  "provider": "qwen",
+  "requested_model": "qwen3.8-flash",
+  "total": 100,
+  "completed": 100,
+  "failed": 0,
+  "em_percent": 69.0,
+  "f1_percent": 74.77,
+  "total_full_searches": 265,
+  "cache_enabled": false,
+  "total_cache_lookups": 0,
+  "total_cache_hits": 0,
+  "total_llm_calls": 611,
+  "reuse_plans": null,
+  "workers": 3,
+  "resumed_questions": 0,
+  "full_top_k": 6,
+  "max_full_searches": 5,
+  "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4-extension\\2wikimultihopqa-logic-rag.jsonl"
+}

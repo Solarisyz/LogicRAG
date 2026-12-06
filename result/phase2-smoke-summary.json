@@ -1,0 +1,84 @@
+[
+  {
+    "dataset": "hotpotqa",
+    "split": "smoke",
+    "variant": "direct-qa",
+    "provider": "qwen",
+    "requested_model": "qwen3.8-flash",
+    "total": 5,
+    "completed": 5,
+    "failed": 0,
+    "em_percent": 20.0,
+    "f1_percent": 20.0,
+    "total_full_searches": 0,
+    "full_top_k": 0,
+    "max_full_searches": 0,
+    "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-hotpotqa-direct-qa.jsonl",
+    "supplement_searches": 0,
+    "stop_reasons": {
+      "direct_answer": 5
+    }
+  },
+  {
+    "dataset": "hotpotqa",
+    "split": "smoke",
+    "variant": "logic-rag",
+    "provider": "qwen",
+    "requested_model": "qwen3.8-flash",
+    "total": 5,
+    "completed": 5,
+    "failed": 0,
+    "em_percent": 20.0,
+    "f1_percent": 23.08,
+    "total_full_searches": 14,
+    "full_top_k": 6,
+    "max_full_searches": 5,
+    "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-hotpotqa-logic-rag.jsonl",
+    "supplement_searches": 9,
+    "stop_reasons": {
+      "evidence_sufficient": 3,
+      "retrieval_budget_reached": 2
+    }
+  },
+  {
+    "dataset": "2wikimultihopqa",
+    "split": "smoke",
+    "variant": "direct-qa",
+    "provider": "qwen",
+    "requested_model": "qwen3.8-flash",
+    "total": 5,
+    "completed": 5,
+    "failed": 0,
+    "em_percent": 60.0,
+    "f1_percent": 60.0,
+    "total_full_searches": 0,
+    "full_top_k": 0,
+    "max_full_searches": 0,
+    "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-2wikimultihopqa-direct-qa.jsonl",
+    "supplement_searches": 0,
+    "stop_reasons": {
+      "direct_answer": 5
+    }
+  },
+  {
+    "dataset": "2wikimultihopqa",
+    "split": "smoke",
+    "variant": "logic-rag",
+    "provider": "qwen",
+    "requested_model": "qwen3.8-flash",
+    "total": 5,
+    "completed": 5,
+    "failed": 0,
+    "em_percent": 100.0,
+    "f1_percent": 100.0,
+    "total_full_searches": 13,
+    "full_top_k": 6,
+    "max_full_searches": 5,
+    "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-2wikimultihopqa-logic-rag.jsonl",
+    "supplement_searches": 4,
+    "stop_reasons": {
+      "evidence_sufficient": 4,
+      "retrieval_budget_reached": 1
+    }
+  }
+]

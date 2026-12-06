@@ -1,0 +1,21 @@
+{
+  "dataset": "hotpotqa",
+  "split": "evaluation",
+  "variant": "direct-qa",
+  "provider": "qwen",
+  "requested_model": "qwen3.8-flash",
+  "total": 50,
+  "completed": 50,
+  "failed": 0,
+  "em_percent": 24.0,
+  "f1_percent": 27.47,
+  "total_full_searches": 0,
+  "cache_enabled": false,
+  "total_cache_lookups": 0,
+  "total_cache_hits": 0,
+  "total_llm_calls": 50,
+  "reuse_plans": null,
+  "full_top_k": 0,
+  "max_full_searches": 0,
+  "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4\\hotpotqa-direct-qa.jsonl"
+}

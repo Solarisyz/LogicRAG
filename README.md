@@ -92,3 +92,27 @@ foreach ($dataset in @('hotpotqa', '2wikimultihopqa')) {
 单题结束即写入 JSONL，便于保留已完成结果。需要恢复失败或中断的批次时，保留原参数，将旧 JSONL 作为 `--resume-from`，并用新的 `--output` 文件名，例如 `hotpotqa-logic-rag-retry.jsonl`。复用 DAG 时，缓存组的 `--reuse-plans` 指向无缓存组最终完整的 JSONL。
 
 `report` 验证正式题目、答案指标、初始 DAG 配对、缓存候选、引文出处和全库计数，生成 `REPORT.md`、`summary.json` 与 `frozen-config.json`。其中耗时按每题记录，受并发及 API 波动影响。
+
+## 追加实验与两批汇总
+
+`prepare --extension` 为每库再冻结 100 题，排除原正式题和联调题，按题目 ID 与归一化后的题面去重。追加实验沿用阶段 4 的模型与检索设置，输出到单独的目录，缓存版逐题复用这一批无缓存版的 DAG。
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$env:LOGICRAG_LLM_PROVIDER = 'qwen'
+$env:LOGICRAG_LLM_MODEL = 'qwen3.8-flash'
+$runDir = 'result/phase4-extension'
+& $python run.py prepare --extension
+if ($LASTEXITCODE -ne 0) { throw 'Extension sample could not be prepared' }
+foreach ($dataset in @('hotpotqa', '2wikimultihopqa')) {
+    $baseline = Join-Path $runDir "$dataset-logic-rag.jsonl"
+    $cached = Join-Path $runDir "$dataset-cache-rag.jsonl"
+    & $python run.py evaluate --dataset $dataset --variant logic-rag --split extension --no-cache --workers 3 --output $baseline
+    if ($LASTEXITCODE -ne 0) { throw "Extension baseline did not complete for $dataset" }
+    & $python run.py evaluate --dataset $dataset --variant logic-rag --split extension --cache --workers 3 --reuse-plans $baseline --output $cached
+    if ($LASTEXITCODE -ne 0) { throw "Extension cache run did not complete for $dataset" }
+}
+& $python run.py report --directory result/phase4 --extension-directory $runDir
+```
+
+`COMBINED-REPORT.md` 汇总每库 150 道题及 300 道题的总计。`combined-summary.json` 记录分批结果、抽样清单和原始日志校验值。

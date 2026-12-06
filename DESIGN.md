@@ -8,38 +8,67 @@
 
 ## 2. 目录结构与模块边界
 
-以下是拟建目录，沿用作者仓库的 `run.py`、`config/`、`dataset/` 和 `src/` 布局。 [LogicRAG 仓库](https://github.com/chensyCN/LogicRAG)
+当前项目沿用作者仓库的 `run.py`、`config/`、`dataset/` 和 `src/` 布局。目录树列出核心代码、固定抽样清单和主要实验产物。 [LogicRAG 仓库](https://github.com/chensyCN/LogicRAG)
 
 ```text
 LogicRAG/
-├── DESIGN.md
-├── run.py                         # 命令行入口
-├── requirements.txt
+├── DESIGN.md                         # 框架设计与实验方案
+├── README.md                         # 本机环境、运行命令与复现实验说明
+├── run.py                            # 命令行入口，调用 src/main.py
+├── requirements.txt                  # Python 依赖
+├── .env.example                      # 模型 API 环境变量模板
+├── .env                              # 本机模型 API 配置，含密钥
+├── .gitignore                        # 排除本机配置、下载数据和检索缓存
+├── .gitattributes                    # 保留抽样清单和实验产物的原始字节以便校验
+├── .venv/                            # 本机 Python 虚拟环境
 ├── config/
-│   └── config.py                  # 模型、检索参数、预算和数据路径
+│   └── config.py                     # 数据与编码模型版本、抽样、检索参数和预算
 ├── dataset/
-│   ├── hotpotqa.json
-│   ├── hotpotqa_corpus.json
-│   ├── 2wikimultihopqa.json
-│   ├── 2wikimultihopqa_corpus.json
-│   └── splits/                   # 正式样本与联调样本清单
+│   ├── hotpotqa.json                 # HotpotQA 问题与标准答案
+│   ├── hotpotqa_corpus.json          # HotpotQA 共享检索语料
+│   ├── 2wikimultihopqa.json           # 2WikiMultiHopQA 问题与标准答案
+│   ├── 2wikimultihopqa_corpus.json    # 2WikiMultiHopQA 共享检索语料
+│   └── splits/                       # 固定题目 ID、源文件校验值和抽样种子
+│       ├── hotpotqa.json              # 首批 50 道正式题和 5 道联调题
+│       ├── 2wikimultihopqa.json        # 首批 50 道正式题和 5 道联调题
+│       ├── hotpotqa-extension.json    # 新增 100 道 HotpotQA 题
+│       └── 2wikimultihopqa-extension.json  # 新增 100 道 2WikiMultiHopQA 题
 ├── src/
-│   ├── main.py                    # 组装组件、选择单题或批跑
+│   ├── main.py                       # 解析命令，调度数据准备、索引、检索、评测和报告
+│   ├── data.py                       # 下载数据与模型，校验源文件并冻结、加载抽样清单
 │   ├── models/
-│   │   ├── direct_qa.py           # 无检索 QA
-│   │   └── logic_rag.py           # DAG 执行、滚动摘要、补查；通过配置启用 Cache
+│   │   ├── direct_qa.py              # 无检索 QA 与简短答案生成
+│   │   └── logic_rag.py              # 分解与 DAG 调度、滚动摘要、补查、缓存判定和作答
 │   ├── retrieval/
-│   │   ├── corpus.py              # 全库段落和共享索引
-│   │   ├── hybrid.py              # BM25、语义打分及融合
-│   │   └── recall_cache.py        # 单题召回片段库与 Cache 目录
+│   │   ├── corpus.py                 # 加载全库段落，生成或读取共享向量索引
+│   │   ├── minilm.py                 # MiniLM ONNX CPU 向量编码
+│   │   ├── hybrid.py                 # BM25、语义打分及融合，支持全库与候选子集
+│   │   └── recall_cache.py           # 单题召回片段库、召回事件和缓存目录
 │   ├── evaluation/
-│   │   ├── evaluation.py          # 批跑、逐题记录、配对统计
-│   │   └── metrics.py             # EM 和 token F1
+│   │   ├── evaluation.py             # 并行批跑、逐题日志、失败恢复与初始 DAG 复用
+│   │   ├── metrics.py                # 标准答案归一化、EM 和 token F1
+│   │   ├── report.py                 # 审计首批三组实验，汇总答案指标与配对检索次数
+│   │   └── combined_report.py        # 核对两批无缓存与有缓存结果，汇总 300 道题
 │   └── utils/
-│       └── llm.py                 # API 请求、结构化输出解析
-├── cache/                        # 持久化的全库索引
-└── result/                       # 逐题 JSONL、配置快照、汇总表
+│       ├── llm.py                    # 模型配置、API 调用、重试与 JSON 解析
+│       └── files.py                  # 下载、SHA-256 校验与原子写入
+├── tests/
+│   ├── test_phase2.py                # DAG 校验、补查与绑定、答案指标
+│   ├── test_phase3.py                # 缓存命中、回退、共享统计与召回历史
+│   └── test_phase4.py                # 批跑恢复与结果审计
+├── cache/                            # 本机持久化的模型文件和检索索引
+│   ├── models/                       # 按模型版本保存分词器和 ONNX 权重
+│   └── indexes/                      # 按数据集保存全库段落向量矩阵
+└── result/                           # 联调日志及各批次实验产物
+    ├── phase4/                       # 首批三组逐题 JSONL、运行摘要与配置快照
+    │   └── REPORT.md                 # 首批正式实验报告
+    ├── phase4-original.zip           # 首批实验文件归档
+    └── phase4-extension/             # 追加两组的逐题 JSONL、运行摘要和进度日志
+        ├── COMBINED-REPORT.md         # 两批合并的 EM、F1 与全库检索次数表
+        └── combined-summary.json     # 分批指标、日志索引和校验值
 ```
+
+`dataset/splits/` 的抽样清单和 `result/` 的实验产物随代码分发。下载的题库和语料、`.env`、`.venv/` 与 `cache/` 保存在本机，并由 Git 忽略。`cache/` 保存可跨运行复用的编码模型和全库索引，单题召回缓存由问答执行器在内存中维护。
 
 | 模块 | 本机程序负责 | LLM API 负责 |
 |---|---|---|

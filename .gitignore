@@ -1,6 +1,5 @@
 /.venv/
 /cache/
-/result/
 /.env
 /.env.*
 !/.env.example

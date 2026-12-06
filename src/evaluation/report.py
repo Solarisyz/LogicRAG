@@ -23,15 +23,17 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def completed_trace(directory: Path, dataset: str, method: str) -> Path:
+def completed_trace(
+    directory: Path, dataset: str, method: str, *, split: str = "evaluation", size: int = EVALUATION_SIZE,
+) -> Path:
     prefix = f"{dataset}-{method}"
     paths = sorted(directory.glob(f"{prefix}*.summary.json"), key=lambda path: path.stat().st_mtime_ns, reverse=True)
     for path in paths:
         value = json.loads(path.read_text(encoding="utf-8"))
         if (
             value.get("dataset") == dataset and value.get("variant") == method
-            and value.get("split") == "evaluation" and value.get("total") == EVALUATION_SIZE
-            and value.get("completed") == EVALUATION_SIZE and value.get("failed") == 0
+            and value.get("split") == split and value.get("total") == size
+            and value.get("completed") == size and value.get("failed") == 0
         ):
             trace = path.with_name(path.name.removesuffix(".summary.json") + ".jsonl")
             require(trace.is_file(), f"Missing completed trace file: {trace}.")
@@ -116,16 +118,18 @@ def audit_rag(record: dict, corpus: dict[str, str], cached: bool, event_counts: 
     event_counts.update(decisions)
 
 
-def audit_batch(path: Path, dataset: str, method: str, samples: list[dict], corpus: dict[str, str]) -> tuple[dict, dict]:
+def audit_batch(
+    path: Path, dataset: str, method: str, samples: list[dict], corpus: dict[str, str], *, split: str = "evaluation",
+) -> tuple[dict, dict]:
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     by_id = {row["question_id"]: row for row in rows}
-    require(len(rows) == len(by_id) == EVALUATION_SIZE and by_id.keys() == {row["id"] for row in samples},
+    require(len(rows) == len(by_id) == len(samples) and by_id.keys() == {row["id"] for row in samples},
             f"{path} does not contain exactly the frozen question IDs.")
     events = Counter()
     for sample in samples:
         row = by_id[sample["id"]]
         require(
-            row["dataset"] == dataset and row["split"] == "evaluation" and row["variant"] == method
+            row["dataset"] == dataset and row["split"] == split and row["variant"] == method
             and row["status"] == "ok" and row["question"] == sample["question"] and row["gold_answer"] == sample["answer"],
             f"Mismatched result record for {sample['id']} in {path}.",
         )

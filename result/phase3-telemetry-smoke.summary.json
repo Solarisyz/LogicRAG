@@ -1,0 +1,21 @@
+{
+  "dataset": "2wikimultihopqa",
+  "split": "smoke",
+  "variant": "cache-rag",
+  "provider": "qwen",
+  "requested_model": "qwen3.8-flash",
+  "total": 1,
+  "completed": 1,
+  "failed": 0,
+  "em_percent": 100.0,
+  "f1_percent": 100.0,
+  "total_full_searches": 2,
+  "cache_enabled": true,
+  "total_cache_lookups": 2,
+  "total_cache_hits": 0,
+  "total_llm_calls": 5,
+  "reuse_plans": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-2wikimultihopqa-logic-rag.jsonl",
+  "full_top_k": 6,
+  "max_full_searches": 5,
+  "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase3-telemetry-smoke.jsonl"
+}

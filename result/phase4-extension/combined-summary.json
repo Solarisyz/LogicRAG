@@ -1,0 +1,383 @@
+{
+  "config": {
+    "provider": "qwen",
+    "requested_model": "qwen3.8-flash",
+    "response_models": [
+      "qwen3.8-flash"
+    ],
+    "temperature": 0,
+    "thinking": false,
+    "source_revision": "72a298c95ffd75890c7f9c28fd1c094201f669a7",
+    "seed": 42,
+    "questions_per_dataset": 50,
+    "datasets": {
+      "hotpotqa": {
+        "sample_manifest": "dataset/splits/hotpotqa.json",
+        "manifest_sha256": "c400d4d362cce78c0e59c77d03dd7c33dfc7c8f6f5faf7d834f33d33bebc9861",
+        "files": {
+          "hotpotqa.json": "3ad9c0bcbf93f41d7004ca6007049c904d2605046b314a2f7ecfb379c64cba6d",
+          "hotpotqa_corpus.json": "9333647b922382776cd2cb02893b390d77984df85a91bfa8be411284978aca7d"
+        },
+        "question_ids": [
+          "5abd882f55429924427fd045",
+          "5a78ed6855429970f5fffdd9",
+          "5a729cc25542991f9a20c532",
+          "5adc7f4a5542994650320d28",
+          "5a84e0a45542991dd0999e11",
+          "5a82edae55429966c78a6a9f",
+          "5a80ad205542992bc0c4a79d",
+          "5a7a9b9a5542990198eaf160",
+          "5adc3a7055429947ff173913",
+          "5a77c74155429967ab105291",
+          "5ac176555542994d76dcce47",
+          "5adc6f6255429947ff173961",
+          "5ae3d6bd5542991a06ce9a2b",
+          "5ab72b5c5542993667793f63",
+          "5a77322055429972597f1494",
+          "5abaee4f5542996cc5e49f15",
+          "5a8e0370554299068b959e2d",
+          "5a72a9ac5542991f9a20c55f",
+          "5a72a6d855429901807daf27",
+          "5a774e9c55429972597f14f3",
+          "5a807ca5554299485f598613",
+          "5a81a4335542990a1d231e38",
+          "5ab48bab5542991779162cd3",
+          "5abbb0655542992ccd8e7f72",
+          "5a729fa15542994cef4bc397",
+          "5ab88c075542991b5579efbe",
+          "5a7e689f55429934daa2fc1c",
+          "5ac3e01d5542997ea680c969",
+          "5abe822155429976d4830b48",
+          "5ac30a79554299657fa290e2",
+          "5a8dae82554299068b959d99",
+          "5a80a1b25542992bc0c4a78c",
+          "5a8fb0be5542997ba9cb32ed",
+          "5abae88c554299660624167e",
+          "5a84fd085542994c784ddaba",
+          "5adfc35755429906c02daa30",
+          "5ae26af3554299492dc91c1c",
+          "5a713f395542994082a3e6ea",
+          "5add4d8f5542997545bbbd25",
+          "5adf9d135542995534e8c817",
+          "5a7b8f66554299294a54a9f7",
+          "5ac2ea1a5542990b17b154a1",
+          "5a895d305542993b751ca931",
+          "5a7b88b45542997c3ec97201",
+          "5a80274e5542992e7d278dfb",
+          "5ae7385d5542992ae0d163da",
+          "5add695a5542992ae4cec557",
+          "5a89019a5542995153361259",
+          "5a774a9855429972597f14ea",
+          "5a8b7cb95542995d1e6f13bb"
+        ]
+      },
+      "2wikimultihopqa": {
+        "sample_manifest": "dataset/splits/2wikimultihopqa.json",
+        "manifest_sha256": "35a5305710418369f11baeaf51430b52d2932ae484bb4d13d7bb14f6ce7d03eb",
+        "files": {
+          "2wikimultihopqa.json": "895cba294064df0c3302c76847b1fc08d99b5619f7663dfaa3b65cd780f1cac4",
+          "2wikimultihopqa_corpus.json": "9d6e352952aafb18dab22bf8195039461321a44a949df902ae83bce134ad238a"
+        },
+        "question_ids": [
+          "a457e11c0bdb11eba7f7acde48001122",
+          "1c0dd3b00bdc11eba7f7acde48001122",
+          "064edb0908cd11ebbd93ac1f6bf848b6",
+          "c1bc7e500bdd11eba7f7acde48001122",
+          "43c31e26089911ebbd77ac1f6bf848b6",
+          "3cec35b4091011ebbdadac1f6bf848b6",
+          "38be3008086a11ebbd5fac1f6bf848b6",
+          "2330faf1097511ebbdb0ac1f6bf848b6",
+          "befd7f2008bf11ebbd8aac1f6bf848b6",
+          "1900f7600baf11ebab90acde48001122",
+          "acdf3b1e08d411ebbd96ac1f6bf848b6",
+          "c1139a99088a11ebbd6fac1f6bf848b6",
+          "ec8167b208a011ebbd78ac1f6bf848b6",
+          "88cc034008c211ebbd8cac1f6bf848b6",
+          "149af27608ab11ebbd81ac1f6bf848b6",
+          "931a85420bdd11eba7f7acde48001122",
+          "6a4840d608dc11ebbd9cac1f6bf848b6",
+          "07f2140e0bdc11eba7f7acde48001122",
+          "076288460bde11eba7f7acde48001122",
+          "16df4c5a087311ebbd66ac1f6bf848b6",
+          "37a7af5a0bb011ebab90acde48001122",
+          "3ac032da0baf11ebab90acde48001122",
+          "81502a9c08c211ebbd8cac1f6bf848b6",
+          "979c47d20bdc11eba7f7acde48001122",
+          "06a649120bdc11eba7f7acde48001122",
+          "8bc6a73a0bb011ebab90acde48001122",
+          "3314f9f708c311ebbd8dac1f6bf848b6",
+          "b8ef144a0bdd11eba7f7acde48001122",
+          "a66836a00bdb11eba7f7acde48001122",
+          "b4f937fa08cf11ebbd95ac1f6bf848b6",
+          "696ce7cd08be11ebbd8aac1f6bf848b6",
+          "3805416e0bde11eba7f7acde48001122",
+          "7154c5b40bdb11eba7f7acde48001122",
+          "9301d39a08c111ebbd8bac1f6bf848b6",
+          "43eb7b380bde11eba7f7acde48001122",
+          "d58ede7c086e11ebbd62ac1f6bf848b6",
+          "e6be34b00bdc11eba7f7acde48001122",
+          "00f34c7e088311ebbd6dac1f6bf848b6",
+          "c6243b900bdd11eba7f7acde48001122",
+          "d323fb0208c011ebbd8aac1f6bf848b6",
+          "28db126d08c911ebbd92ac1f6bf848b6",
+          "b3d425c20bdd11eba7f7acde48001122",
+          "5760bd8208b311ebbd86ac1f6bf848b6",
+          "28470e820bda11eba7f7acde48001122",
+          "3733d61a0bde11eba7f7acde48001122",
+          "fada4867088b11ebbd6fac1f6bf848b6",
+          "c69fb1bc0bdd11eba7f7acde48001122",
+          "561a61ae0bdc11eba7f7acde48001122",
+          "16b4c9fe0bdd11eba7f7acde48001122",
+          "611ddbf80bdc11eba7f7acde48001122"
+        ]
+      }
+    },
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+    "full_top_k": 6,
+    "cache_top_j": 3,
+    "max_full_searches": 5,
+    "bm25_k1": 1.2,
+    "bm25_b": 0.75,
+    "sparse_weight": 0.5,
+    "dense_weight": 0.5
+  },
+  "batches": {
+    "hotpotqa": {
+      "evaluation": {
+        "manifest": "D:\\Folio\\Proj\\LogicRAG\\dataset\\splits\\hotpotqa.json",
+        "manifest_sha256": "c400d4d362cce78c0e59c77d03dd7c33dfc7c8f6f5faf7d834f33d33bebc9861",
+        "methods": {
+          "logic-rag": {
+            "file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4\\hotpotqa-logic-rag.jsonl",
+            "sha256": "a83297e4a616c5dbc345ebd4191c927e320befd4bc43e5d597a8d7ff75f52c16",
+            "questions": 50,
+            "provider": "qwen",
+            "requested_model": "qwen3.8-flash",
+            "response_models": [
+              "qwen3.8-flash"
+            ],
+            "em_percent": 60.0,
+            "f1_percent": 67.57,
+            "full_searches": 93,
+            "full_supplements": 27,
+            "cache_decisions": {},
+            "llm_calls": 248,
+            "mean_duration_seconds": 9.167
+          },
+          "cache-rag": {
+            "file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4\\hotpotqa-cache-rag.jsonl",
+            "sha256": "b65a49d2f7f442d6494a28fe4b05e30a8f52336353c76790efa8e588b0fbeae1",
+            "questions": 50,
+            "provider": "qwen",
+            "requested_model": "qwen3.8-flash",
+            "response_models": [
+              "qwen3.8-flash"
+            ],
+            "em_percent": 60.0,
+            "f1_percent": 67.37,
+            "full_searches": 85,
+            "full_supplements": 19,
+            "cache_decisions": {
+              "empty": 50,
+              "miss": 38,
+              "hit": 8
+            },
+            "llm_calls": 234,
+            "mean_duration_seconds": 8.044
+          }
+        }
+      },
+      "extension": {
+        "manifest": "D:\\Folio\\Proj\\LogicRAG\\dataset\\splits\\hotpotqa-extension.json",
+        "manifest_sha256": "1c7cee358eddfdc887ef116932a2f13109d07701463c9b4fb08690e33733f2a5",
+        "methods": {
+          "logic-rag": {
+            "file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4-extension\\hotpotqa-logic-rag.jsonl",
+            "sha256": "d63832afda7bea96580c5bf670ab47acbbdb0b6e2af3f380e7e063f144f7eab0",
+            "questions": 100,
+            "provider": "qwen",
+            "requested_model": "qwen3.8-flash",
+            "response_models": [
+              "qwen3.8-flash"
+            ],
+            "em_percent": 64.0,
+            "f1_percent": 76.56,
+            "full_searches": 214,
+            "full_supplements": 76,
+            "cache_decisions": {},
+            "llm_calls": 535,
+            "mean_duration_seconds": 9.465
+          },
+          "cache-rag": {
+            "file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4-extension\\hotpotqa-cache-rag.jsonl",
+            "sha256": "9b35967aa103781a826e0d9e115af0866f43056c569bb1d8667f8e8489aa2356",
+            "questions": 100,
+            "provider": "qwen",
+            "requested_model": "qwen3.8-flash",
+            "response_models": [
+              "qwen3.8-flash"
+            ],
+            "em_percent": 67.0,
+            "f1_percent": 78.42,
+            "full_searches": 203,
+            "full_supplements": 64,
+            "cache_decisions": {
+              "empty": 100,
+              "miss": 106,
+              "hit": 22
+            },
+            "llm_calls": 546,
+            "mean_duration_seconds": 9.245
+          }
+        }
+      }
+    },
+    "2wikimultihopqa": {
+      "evaluation": {
+        "manifest": "D:\\Folio\\Proj\\LogicRAG\\dataset\\splits\\2wikimultihopqa.json",
+        "manifest_sha256": "35a5305710418369f11baeaf51430b52d2932ae484bb4d13d7bb14f6ce7d03eb",
+        "methods": {
+          "logic-rag": {
+            "file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4\\2wikimultihopqa-logic-rag.jsonl",
+            "sha256": "7ec26f4fcce6bf4be30558964aab7a1e8bd6cd547f6d7032f2221e1da03bfb50",
+            "questions": 50,
+            "provider": "qwen",
+            "requested_model": "qwen3.8-flash",
+            "response_models": [
+              "qwen3.8-flash"
+            ],
+            "em_percent": 66.0,
+            "f1_percent": 74.11,
+            "full_searches": 115,
+            "full_supplements": 36,
+            "cache_decisions": {},
+            "llm_calls": 279,
+            "mean_duration_seconds": 10.478
+          },
+          "cache-rag": {
+            "file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4\\2wikimultihopqa-cache-rag.jsonl",
+            "sha256": "e2bfd374f45b403dcd7f5248692605bfbb2c89bd38d3f5bbbde8876866d4cf0d",
+            "questions": 50,
+            "provider": "qwen",
+            "requested_model": "qwen3.8-flash",
+            "response_models": [
+              "qwen3.8-flash"
+            ],
+            "em_percent": 70.0,
+            "f1_percent": 78.91,
+            "full_searches": 120,
+            "full_supplements": 36,
+            "cache_decisions": {
+              "empty": 50,
+              "miss": 70,
+              "hit": 7
+            },
+            "llm_calls": 316,
+            "mean_duration_seconds": 11.014
+          }
+        }
+      },
+      "extension": {
+        "manifest": "D:\\Folio\\Proj\\LogicRAG\\dataset\\splits\\2wikimultihopqa-extension.json",
+        "manifest_sha256": "3af121387d04f8bde9a903c41999f4115d4b08c71863f0a0ba2a7aa72b2378c3",
+        "methods": {
+          "logic-rag": {
+            "file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4-extension\\2wikimultihopqa-logic-rag.jsonl",
+            "sha256": "dc45dca794d85a42b5c6000bb47009e12d76b4c3e64f94d6163d425700c4956f",
+            "questions": 100,
+            "provider": "qwen",
+            "requested_model": "qwen3.8-flash",
+            "response_models": [
+              "qwen3.8-flash"
+            ],
+            "em_percent": 69.0,
+            "f1_percent": 74.77,
+            "full_searches": 265,
+            "full_supplements": 108,
+            "cache_decisions": {},
+            "llm_calls": 611,
+            "mean_duration_seconds": 10.475
+          },
+          "cache-rag": {
+            "file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase4-extension\\2wikimultihopqa-cache-rag.jsonl",
+            "sha256": "a64dbccd791d230bbc9d810dba940f69ef930dc9ac432162e6328cb0576b259b",
+            "questions": 100,
+            "provider": "qwen",
+            "requested_model": "qwen3.8-flash",
+            "response_models": [
+              "qwen3.8-flash"
+            ],
+            "em_percent": 67.0,
+            "f1_percent": 73.17,
+            "full_searches": 251,
+            "full_supplements": 83,
+            "cache_decisions": {
+              "empty": 100,
+              "miss": 152,
+              "hit": 20
+            },
+            "llm_calls": 668,
+            "mean_duration_seconds": 10.369
+          }
+        }
+      }
+    }
+  },
+  "table": [
+    {
+      "dataset": "HotpotQA",
+      "questions": 150,
+      "methods": {
+        "logic-rag": {
+          "em_percent": 62.67,
+          "f1_percent": 73.56,
+          "full_searches": 307
+        },
+        "cache-rag": {
+          "em_percent": 64.67,
+          "f1_percent": 74.73,
+          "full_searches": 288
+        }
+      },
+      "searches_saved": 19,
+      "searches_saved_percent": 6.19
+    },
+    {
+      "dataset": "2WikiMultiHopQA",
+      "questions": 150,
+      "methods": {
+        "logic-rag": {
+          "em_percent": 68.0,
+          "f1_percent": 74.55,
+          "full_searches": 380
+        },
+        "cache-rag": {
+          "em_percent": 68.0,
+          "f1_percent": 75.08,
+          "full_searches": 371
+        }
+      },
+      "searches_saved": 9,
+      "searches_saved_percent": 2.37
+    },
+    {
+      "dataset": "合计",
+      "questions": 300,
+      "methods": {
+        "logic-rag": {
+          "em_percent": 65.33,
+          "f1_percent": 74.06,
+          "full_searches": 687
+        },
+        "cache-rag": {
+          "em_percent": 66.33,
+          "f1_percent": 74.91,
+          "full_searches": 659
+        }
+      },
+      "searches_saved": 28,
+      "searches_saved_percent": 4.08
+    }
+  ]
+}

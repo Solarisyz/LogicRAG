@@ -5,7 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from config.config import DATASETS, FULL_TOP_K
-from src.data import prepare_dataset, prepare_model, smoke_question
+from src.data import prepare_dataset, prepare_extension, prepare_model, smoke_question
 
 
 def emit(value: object) -> None:
@@ -18,6 +18,7 @@ def main() -> int:
     prepare = commands.add_parser("prepare", help="Freeze question splits and fetch public files.")
     prepare.add_argument("--download", action="store_true", help="Fetch missing dataset files.")
     prepare.add_argument("--model", action="store_true", help="Fetch the CPU MiniLM weights.")
+    prepare.add_argument("--extension", action="store_true", help="Freeze the additional 100 questions per dataset.")
     index = commands.add_parser("index", help="Build or verify both persistent embedding indexes.")
     index.add_argument("--dataset", choices=DATASETS)
     search = commands.add_parser("search", help="Run the hybrid full-corpus retriever.")
@@ -28,7 +29,7 @@ def main() -> int:
     evaluate = commands.add_parser("evaluate", help="Run EM/F1 on a frozen question split.")
     evaluate.add_argument("--dataset", choices=DATASETS, required=True)
     evaluate.add_argument("--variant", choices=("direct-qa", "logic-rag"), required=True)
-    evaluate.add_argument("--split", choices=("smoke", "evaluation"), default="smoke")
+    evaluate.add_argument("--split", choices=("smoke", "evaluation", "extension"), default="smoke")
     evaluate.add_argument("--limit", type=int)
     evaluate.add_argument("--output", type=Path)
     evaluate.add_argument("--cache", action=argparse.BooleanOptionalAction, default=False)
@@ -37,11 +38,16 @@ def main() -> int:
     evaluate.add_argument("--resume-from", type=Path, help="Copy completed rows from a compatible run and retry the rest.")
     report = commands.add_parser("report", help="Audit the full phase 4 runs and write their report.")
     report.add_argument("--directory", type=Path, default=Path("result/phase4"))
+    report.add_argument("--extension-directory", type=Path, help="Combine the original and extension RAG runs.")
     args = parser.parse_args()
 
     try:
         if args.command == "prepare":
             for dataset in DATASETS:
+                if args.extension:
+                    extension = prepare_extension(dataset, download=args.download)
+                    emit({"dataset": dataset, "extension": len(extension["extension"])})
+                    continue
                 manifest = prepare_dataset(dataset, download=args.download)
                 emit({
                     "dataset": dataset,
@@ -66,10 +72,16 @@ def main() -> int:
             emit(summary)
             return 1 if summary["failed"] else 0
         elif args.command == "report":
-            from src.evaluation.report import make_report
+            if args.extension_directory is None:
+                from src.evaluation.report import make_report
 
-            make_report(args.directory)
-            emit({"report": str((args.directory / "REPORT.md").resolve())})
+                make_report(args.directory)
+                report_path = args.directory / "REPORT.md"
+            else:
+                from src.evaluation.combined_report import make_combined_report
+
+                report_path = make_combined_report(args.directory, args.extension_directory)
+            emit({"report": str(report_path.resolve())})
         else:
             from src.retrieval.corpus import CorpusIndex
             from src.retrieval.minilm import MiniLM

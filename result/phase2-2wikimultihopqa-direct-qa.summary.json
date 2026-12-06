@@ -1,0 +1,16 @@
+{
+  "dataset": "2wikimultihopqa",
+  "split": "smoke",
+  "variant": "direct-qa",
+  "provider": "qwen",
+  "requested_model": "qwen3.8-flash",
+  "total": 5,
+  "completed": 5,
+  "failed": 0,
+  "em_percent": 60.0,
+  "f1_percent": 60.0,
+  "total_full_searches": 0,
+  "full_top_k": 0,
+  "max_full_searches": 0,
+  "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-2wikimultihopqa-direct-qa.jsonl"
+}

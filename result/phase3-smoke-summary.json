@@ -1,0 +1,164 @@
+[
+  {
+    "dataset": "hotpotqa",
+    "paired_questions": 5,
+    "cache_decisions": {
+      "empty": 5,
+      "hit": 4,
+      "miss": 6
+    },
+    "cache_off": {
+      "dataset": "hotpotqa",
+      "split": "smoke",
+      "variant": "logic-rag",
+      "provider": "qwen",
+      "requested_model": "qwen3.8-flash",
+      "total": 5,
+      "completed": 5,
+      "failed": 0,
+      "em_percent": 40.0,
+      "f1_percent": 53.08,
+      "total_full_searches": 12,
+      "cache_enabled": false,
+      "total_cache_lookups": 0,
+      "total_cache_hits": 0,
+      "reuse_plans": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-hotpotqa-logic-rag.jsonl",
+      "full_top_k": 6,
+      "max_full_searches": 5,
+      "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase3-hotpotqa-cache-off.jsonl"
+    },
+    "cache_on": {
+      "dataset": "hotpotqa",
+      "split": "smoke",
+      "variant": "cache-rag",
+      "provider": "qwen",
+      "requested_model": "qwen3.8-flash",
+      "total": 5,
+      "completed": 5,
+      "failed": 0,
+      "em_percent": 60.0,
+      "f1_percent": 62.67,
+      "total_full_searches": 10,
+      "cache_enabled": true,
+      "total_cache_lookups": 15,
+      "total_cache_hits": 4,
+      "reuse_plans": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-hotpotqa-logic-rag.jsonl",
+      "full_top_k": 6,
+      "max_full_searches": 5,
+      "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase3-hotpotqa-cache-on-verified.jsonl"
+    },
+    "paired_full_search_deltas": [
+      {
+        "question_id": "5a77a15b5542995d83181226",
+        "full_off": 2,
+        "full_on": 1,
+        "saved": 1
+      },
+      {
+        "question_id": "5a8a764555429930ff3c0de1",
+        "full_off": 1,
+        "full_on": 1,
+        "saved": 0
+      },
+      {
+        "question_id": "5ae1a7c8554299234fd042b0",
+        "full_off": 2,
+        "full_on": 1,
+        "saved": 1
+      },
+      {
+        "question_id": "5a89d48c554299515336132e",
+        "full_off": 5,
+        "full_on": 2,
+        "saved": 3
+      },
+      {
+        "question_id": "5abbc58455429931dba14502",
+        "full_off": 2,
+        "full_on": 5,
+        "saved": -3
+      }
+    ]
+  },
+  {
+    "dataset": "2wikimultihopqa",
+    "paired_questions": 5,
+    "cache_decisions": {
+      "empty": 5,
+      "miss": 7
+    },
+    "cache_off": {
+      "dataset": "2wikimultihopqa",
+      "split": "smoke",
+      "variant": "logic-rag",
+      "provider": "qwen",
+      "requested_model": "qwen3.8-flash",
+      "total": 5,
+      "completed": 5,
+      "failed": 0,
+      "em_percent": 100.0,
+      "f1_percent": 100.0,
+      "total_full_searches": 12,
+      "cache_enabled": false,
+      "total_cache_lookups": 0,
+      "total_cache_hits": 0,
+      "reuse_plans": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-2wikimultihopqa-logic-rag.jsonl",
+      "full_top_k": 6,
+      "max_full_searches": 5,
+      "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase3-2wikimultihopqa-cache-off.jsonl"
+    },
+    "cache_on": {
+      "dataset": "2wikimultihopqa",
+      "split": "smoke",
+      "variant": "cache-rag",
+      "provider": "qwen",
+      "requested_model": "qwen3.8-flash",
+      "total": 5,
+      "completed": 5,
+      "failed": 0,
+      "em_percent": 100.0,
+      "f1_percent": 100.0,
+      "total_full_searches": 12,
+      "cache_enabled": true,
+      "total_cache_lookups": 12,
+      "total_cache_hits": 0,
+      "total_llm_calls": 31,
+      "reuse_plans": "D:\\Folio\\Proj\\LogicRAG\\result\\phase2-2wikimultihopqa-logic-rag.jsonl",
+      "full_top_k": 6,
+      "max_full_searches": 5,
+      "trace_file": "D:\\Folio\\Proj\\LogicRAG\\result\\phase3-2wikimultihopqa-cache-on-final.jsonl"
+    },
+    "paired_full_search_deltas": [
+      {
+        "question_id": "178a2b9408d611ebbd98ac1f6bf848b6",
+        "full_off": 2,
+        "full_on": 3,
+        "saved": -1
+      },
+      {
+        "question_id": "5bdd3aec087d11ebbd6aac1f6bf848b6",
+        "full_off": 4,
+        "full_on": 3,
+        "saved": 1
+      },
+      {
+        "question_id": "dfaed4a408b211ebbd85ac1f6bf848b6",
+        "full_off": 3,
+        "full_on": 3,
+        "saved": 0
+      },
+      {
+        "question_id": "583a6e45085c11ebbd5cac1f6bf848b6",
+        "full_off": 2,
+        "full_on": 2,
+        "saved": 0
+      },
+      {
+        "question_id": "98f734a60bdd11eba7f7acde48001122",
+        "full_off": 1,
+        "full_on": 1,
+        "saved": 0
+      }
+    ]
+  }
+]

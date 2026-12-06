@@ -1,0 +1,412 @@
+{
+  "dataset": "2wikimultihopqa",
+  "source_revision": "72a298c95ffd75890c7f9c28fd1c094201f669a7",
+  "seed": 42,
+  "base_manifest_sha256": "35a5305710418369f11baeaf51430b52d2932ae484bb4d13d7bb14f6ce7d03eb",
+  "files": {
+    "2wikimultihopqa.json": "895cba294064df0c3302c76847b1fc08d99b5619f7663dfaa3b65cd780f1cac4",
+    "2wikimultihopqa_corpus.json": "9d6e352952aafb18dab22bf8195039461321a44a949df902ae83bce134ad238a"
+  },
+  "extension": [
+    {
+      "id": "ad7e616a09c611ebbdb0ac1f6bf848b6",
+      "row": 327
+    },
+    {
+      "id": "1dba599508b811ebbd88ac1f6bf848b6",
+      "row": 667
+    },
+    {
+      "id": "07211fce094e11ebbdaeac1f6bf848b6",
+      "row": 548
+    },
+    {
+      "id": "cd76b49608e911ebbda7ac1f6bf848b6",
+      "row": 403
+    },
+    {
+      "id": "49b22d0a0bde11eba7f7acde48001122",
+      "row": 48
+    },
+    {
+      "id": "42525ae2089311ebbd74ac1f6bf848b6",
+      "row": 573
+    },
+    {
+      "id": "3ce8faa40bde11eba7f7acde48001122",
+      "row": 289
+    },
+    {
+      "id": "2705d338093811ebbdaeac1f6bf848b6",
+      "row": 933
+    },
+    {
+      "id": "cce5bb160bdd11eba7f7acde48001122",
+      "row": 204
+    },
+    {
+      "id": "1c92cdf40bdc11eba7f7acde48001122",
+      "row": 790
+    },
+    {
+      "id": "b942cafc08c411ebbd8eac1f6bf848b6",
+      "row": 373
+    },
+    {
+      "id": "cd73fa43092711ebbdaeac1f6bf848b6",
+      "row": 819
+    },
+    {
+      "id": "f775073c086b11ebbd60ac1f6bf848b6",
+      "row": 692
+    },
+    {
+      "id": "90306af40bdd11eba7f7acde48001122",
+      "row": 930
+    },
+    {
+      "id": "1767e56608e011ebbda1ac1f6bf848b6",
+      "row": 669
+    },
+    {
+      "id": "a0a792ae08d111ebbd95ac1f6bf848b6",
+      "row": 996
+    },
+    {
+      "id": "73a066fc085c11ebbd5cac1f6bf848b6",
+      "row": 202
+    },
+    {
+      "id": "089b1e3a0bde11eba7f7acde48001122",
+      "row": 259
+    },
+    {
+      "id": "0868539a0bdb11eba7f7acde48001122",
+      "row": 148
+    },
+    {
+      "id": "19041a7f08e111ebbda2ac1f6bf848b6",
+      "row": 549
+    },
+    {
+      "id": "3bb9c0740bb011ebab90acde48001122",
+      "row": 89
+    },
+    {
+      "id": "3ed2ba7a0bda11eba7f7acde48001122",
+      "row": 146
+    },
+    {
+      "id": "86d1025008c611ebbd90ac1f6bf848b6",
+      "row": 484
+    },
+    {
+      "id": "a488d6e2089211ebbd73ac1f6bf848b6",
+      "row": 198
+    },
+    {
+      "id": "079947de0baf11ebab90acde48001122",
+      "row": 294
+    },
+    {
+      "id": "95cf97b40bdd11eba7f7acde48001122",
+      "row": 319
+    },
+    {
+      "id": "371c1d5e0bde11eba7f7acde48001122",
+      "row": 572
+    },
+    {
+      "id": "c6d93b11087411ebbd67ac1f6bf848b6",
+      "row": 829
+    },
+    {
+      "id": "b088d3ca08e211ebbda4ac1f6bf848b6",
+      "row": 149
+    },
+    {
+      "id": "c3bddf240baf11ebab90acde48001122",
+      "row": 894
+    },
+    {
+      "id": "fc631640089711ebbd77ac1f6bf848b6",
+      "row": 363
+    },
+    {
+      "id": "71a137c6084a11ebbd56ac1f6bf848b6",
+      "row": 809
+    },
+    {
+      "id": "3c10b1ba0bdb11eba7f7acde48001122",
+      "row": 870
+    },
+    {
+      "id": "77fc4f840bb011ebab90acde48001122",
+      "row": 213
+    },
+    {
+      "id": "a0a66ec40bdd11eba7f7acde48001122",
+      "row": 226
+    },
+    {
+      "id": "49d710a20bde11eba7f7acde48001122",
+      "row": 385
+    },
+    {
+      "id": "e35cbc5a086511ebbd5eac1f6bf848b6",
+      "row": 496
+    },
+    {
+      "id": "f34d188608cb11ebbd93ac1f6bf848b6",
+      "row": 30
+    },
+    {
+      "id": "010d6cab08c711ebbd91ac1f6bf848b6",
+      "row": 303
+    },
+    {
+      "id": "d501f7c40bdd11eba7f7acde48001122",
+      "row": 445
+    },
+    {
+      "id": "e2de58500bd911eba7f7acde48001122",
+      "row": 124
+    },
+    {
+      "id": "2ccc68a108fe11ebbdadac1f6bf848b6",
+      "row": 151
+    },
+    {
+      "id": "c21f7548085c11ebbd5cac1f6bf848b6",
+      "row": 624
+    },
+    {
+      "id": "fb9c5cb208c411ebbd8eac1f6bf848b6",
+      "row": 231
+    },
+    {
+      "id": "5d474f140baf11ebab90acde48001122",
+      "row": 532
+    },
+    {
+      "id": "f6731dd308ab11ebbd82ac1f6bf848b6",
+      "row": 836
+    },
+    {
+      "id": "2bd4454c0bda11eba7f7acde48001122",
+      "row": 931
+    },
+    {
+      "id": "3b1002a40bde11eba7f7acde48001122",
+      "row": 220
+    },
+    {
+      "id": "d5d5034e0bdd11eba7f7acde48001122",
+      "row": 559
+    },
+    {
+      "id": "5cbb015f087511ebbd67ac1f6bf848b6",
+      "row": 114
+    },
+    {
+      "id": "fcdafe320bdb11eba7f7acde48001122",
+      "row": 67
+    },
+    {
+      "id": "18f0a0220baf11ebab90acde48001122",
+      "row": 251
+    },
+    {
+      "id": "6718770a087311ebbd66ac1f6bf848b6",
+      "row": 5
+    },
+    {
+      "id": "1a5c63320bdd11eba7f7acde48001122",
+      "row": 562
+    },
+    {
+      "id": "62a9cd640bb011ebab90acde48001122",
+      "row": 51
+    },
+    {
+      "id": "ee5cf4a008a711ebbd7fac1f6bf848b6",
+      "row": 69
+    },
+    {
+      "id": "5effec28087111ebbd63ac1f6bf848b6",
+      "row": 680
+    },
+    {
+      "id": "a4f725e5088c11ebbd6fac1f6bf848b6",
+      "row": 714
+    },
+    {
+      "id": "47bb70600bde11eba7f7acde48001122",
+      "row": 95
+    },
+    {
+      "id": "e311a3ba0bdc11eba7f7acde48001122",
+      "row": 23
+    },
+    {
+      "id": "0b0f34d6084a11ebbd55ac1f6bf848b6",
+      "row": 831
+    },
+    {
+      "id": "cc4649340bdb11eba7f7acde48001122",
+      "row": 731
+    },
+    {
+      "id": "7d55f0e008d411ebbd96ac1f6bf848b6",
+      "row": 907
+    },
+    {
+      "id": "8dcaaf24089811ebbd77ac1f6bf848b6",
+      "row": 130
+    },
+    {
+      "id": "2152e80a0bdd11eba7f7acde48001122",
+      "row": 380
+    },
+    {
+      "id": "66bac6160bdc11eba7f7acde48001122",
+      "row": 486
+    },
+    {
+      "id": "135fde100bb011ebab90acde48001122",
+      "row": 275
+    },
+    {
+      "id": "914b452c0bdc11eba7f7acde48001122",
+      "row": 10
+    },
+    {
+      "id": "4f8e349e08e111ebbda2ac1f6bf848b6",
+      "row": 171
+    },
+    {
+      "id": "e98e62cc089a11ebbd78ac1f6bf848b6",
+      "row": 843
+    },
+    {
+      "id": "aaaf85840bda11eba7f7acde48001122",
+      "row": 776
+    },
+    {
+      "id": "a8f4816708ad11ebbd83ac1f6bf848b6",
+      "row": 994
+    },
+    {
+      "id": "62ce8c8e0bde11eba7f7acde48001122",
+      "row": 539
+    },
+    {
+      "id": "9d054e980bdd11eba7f7acde48001122",
+      "row": 654
+    },
+    {
+      "id": "360ce1840bdc11eba7f7acde48001122",
+      "row": 748
+    },
+    {
+      "id": "c4bdfbea08c911ebbd92ac1f6bf848b6",
+      "row": 193
+    },
+    {
+      "id": "10b8d7940baf11ebab90acde48001122",
+      "row": 623
+    },
+    {
+      "id": "0bedb7e80bdc11eba7f7acde48001122",
+      "row": 21
+    },
+    {
+      "id": "b64f541e088d11ebbd70ac1f6bf848b6",
+      "row": 45
+    },
+    {
+      "id": "3d20c7000bb011ebab90acde48001122",
+      "row": 331
+    },
+    {
+      "id": "d759ab480bdd11eba7f7acde48001122",
+      "row": 677
+    },
+    {
+      "id": "4e786ebb08f911ebbdaaac1f6bf848b6",
+      "row": 536
+    },
+    {
+      "id": "13fc53700bde11eba7f7acde48001122",
+      "row": 609
+    },
+    {
+      "id": "f9a3bf6a0bdb11eba7f7acde48001122",
+      "row": 575
+    },
+    {
+      "id": "1bf41cb00bda11eba7f7acde48001122",
+      "row": 802
+    },
+    {
+      "id": "f377a0fc089311ebbd75ac1f6bf848b6",
+      "row": 903
+    },
+    {
+      "id": "f4c82ea208a411ebbd7dac1f6bf848b6",
+      "row": 218
+    },
+    {
+      "id": "7a6381980bdd11eba7f7acde48001122",
+      "row": 457
+    },
+    {
+      "id": "acb9940c0bdd11eba7f7acde48001122",
+      "row": 890
+    },
+    {
+      "id": "ea3ca41f09b811ebbdb0ac1f6bf848b6",
+      "row": 517
+    },
+    {
+      "id": "6352d6c208d111ebbd95ac1f6bf848b6",
+      "row": 825
+    },
+    {
+      "id": "2dd3bff80bda11eba7f7acde48001122",
+      "row": 738
+    },
+    {
+      "id": "63ccce2308cb11ebbd92ac1f6bf848b6",
+      "row": 132
+    },
+    {
+      "id": "6138bd9c095411ebbdaeac1f6bf848b6",
+      "row": 253
+    },
+    {
+      "id": "39af8adc0bda11eba7f7acde48001122",
+      "row": 365
+    },
+    {
+      "id": "b7de2a860bd911eba7f7acde48001122",
+      "row": 535
+    },
+    {
+      "id": "48c0c6fa089011ebbd72ac1f6bf848b6",
+      "row": 266
+    },
+    {
+      "id": "f7ddb2ce0bdd11eba7f7acde48001122",
+      "row": 227
+    },
+    {
+      "id": "bc5a9fef086c11ebbd61ac1f6bf848b6",
+      "row": 913
+    },
+    {
+      "id": "b017cdec0bda11eba7f7acde48001122",
+      "row": 391
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+[
+  {
+    "dataset": "hotpotqa",
+    "query": "What is another name for the people that the Torra di Tizzà was created to protect against?",
+    "hits": [
+      {
+        "chunk": {
+          "chunk_id": "e1fde4e31be95160d02d583e18713102d989746df4498797c92cf665114b9f86",
+          "title": "Torra di Tizzà"
+        },
+        "bm25": 36.14242172241211,
+        "cosine": 0.5070164203643799,
+        "score": 1.0
+      },
+      {
+        "chunk": {
+          "chunk_id": "883048b9a1234d71442d7d4c83917838594b7c9cd52dfc7fdd8fa085f53de558",
+          "title": "Torra di Senetosa"
+        },
+        "bm25": 21.132532119750977,
+        "cosine": 0.3092891573905945,
+        "score": 0.6588646173477173
+      },
+      {
+        "chunk": {
+          "chunk_id": "a71e90c5c39596aff27213fd0d31673166d6b38f1c5e571c9d7f76036e7d4cbf",
+          "title": "Torra di l'Isula di Gargali"
+        },
+        "bm25": 21.839143753051758,
+        "cosine": 0.28384163975715637,
+        "score": 0.6514602899551392
+      },
+      {
+        "chunk": {
+          "chunk_id": "b077a91278a670574333f04a474764a858ca03ad8350d47c1d7fc3be73c09c04",
+          "title": "Torra di l'Isuledda"
+        },
+        "bm25": 20.626113891601562,
+        "cosine": 0.2984967827796936,
+        "score": 0.6445727348327637
+      },
+      {
+        "chunk": {
+          "chunk_id": "b2b5ba808bfa9a56a13c1c441fe54c476ee2ba2d3a3896a63c76e93ec816c436",
+          "title": "Torra di Fautea"
+        },
+        "bm25": 21.003158569335938,
+        "cosine": 0.2730786204338074,
+        "score": 0.6326290369033813
+      },
+      {
+        "chunk": {
+          "chunk_id": "f1030a5fcaebf0e2e750f22f049bd1e7b13c013a26ffdefedb3771ab7b8e1ecb",
+          "title": "Torra di Capu di Muru"
+        },
+        "bm25": 21.798480987548828,
+        "cosine": 0.25352051854133606,
+        "score": 0.630427896976471
+      }
+    ],
+    "index": "cache\\indexes\\hotpotqa\\9333647b922382776cd2cb02893b390d77984df85a91bfa8be411284978aca7d-c9745ed1d9f207416be6d2e6f8de32d1f16199bf-256-mean-v1.npy",
+    "stable_across_two_cli_runs": true
+  },
+  {
+    "dataset": "2wikimultihopqa",
+    "query": "Was Shahanuddin Choudhury or Domenico Distilo born first?",
+    "hits": [
+      {
+        "chunk": {
+          "chunk_id": "c47995ca691522d6d72868df597f6dc3e370204aa0edf4982a3ab5a049e01964",
+          "title": "Shahanuddin Choudhury"
+        },
+        "bm25": 29.281475067138672,
+        "cosine": 0.511465311050415,
+        "score": 1.0
+      },
+      {
+        "chunk": {
+          "chunk_id": "d7954c45402bb8a163446dd292c0586ce1db515889cb90b67f6d8dbe5a1284f9",
+          "title": "Domenico Conti Bazzani"
+        },
+        "bm25": 13.984214782714844,
+        "cosine": 0.42394527792930603,
+        "score": 0.6732627749443054
+      },
+      {
+        "chunk": {
+          "chunk_id": "b81e3cf03cb812a7114ea2d4350c5c9ac838452a869badd7dabee5c90c52da35",
+          "title": "Domenico Maggiotto"
+        },
+        "bm25": 14.598348617553711,
+        "cosine": 0.3433348536491394,
+        "score": 0.623396098613739
+      },
+      {
+        "chunk": {
+          "chunk_id": "20a615bcdd3812078a238a8f04e8b2a7ca717844bb8f6fb8e0b7f702167eecc3",
+          "title": "Domenico de Dominicis"
+        },
+        "bm25": 15.249025344848633,
+        "cosine": 0.23664778470993042,
+        "score": 0.5546296834945679
+      },
+      {
+        "chunk": {
+          "chunk_id": "94c760e36dd271dffa8cc1eddea2b1611c248c1b3bf5c234d233a96f2c1ed4e3",
+          "title": "Jean Negulesco"
+        },
+        "bm25": 5.1692705154418945,
+        "cosine": 0.4213908910751343,
+        "score": 0.5208294987678528
+      },
+      {
+        "chunk": {
+          "chunk_id": "368ac6fc48d05fc5d3b3e66fc7e1c7183f9977d1b699297a7538201574c3a6a5",
+          "title": "Domenico Ravenna"
+        },
+        "bm25": 12.099550247192383,
+        "cosine": 0.25028103590011597,
+        "score": 0.5110576748847961
+      }
+    ],
+    "index": "cache\\indexes\\2wikimultihopqa\\9d6e352952aafb18dab22bf8195039461321a44a949df902ae83bce134ad238a-c9745ed1d9f207416be6d2e6f8de32d1f16199bf-256-mean-v1.npy",
+    "stable_across_two_cli_runs": true
+  }
+]
