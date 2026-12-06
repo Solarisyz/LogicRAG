@@ -2,6 +2,7 @@ import argparse
 import json
 import sys
 from dataclasses import asdict
+from pathlib import Path
 
 from config.config import DATASETS, FULL_TOP_K
 from src.data import prepare_dataset, prepare_model, smoke_question
@@ -12,7 +13,7 @@ def emit(value: object) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="LogicRAG phase 1")
+    parser = argparse.ArgumentParser(description="LogicRAG")
     commands = parser.add_subparsers(dest="command", required=True)
     prepare = commands.add_parser("prepare", help="Freeze question splits and fetch public files.")
     prepare.add_argument("--download", action="store_true", help="Fetch missing dataset files.")
@@ -24,6 +25,12 @@ def main() -> int:
     search.add_argument("--query", help="Defaults to the first held-out smoke question.")
     search.add_argument("--top-k", type=int, default=FULL_TOP_K)
     commands.add_parser("smoke-api", help="Check text and JSON chat completions.")
+    evaluate = commands.add_parser("evaluate", help="Run EM/F1 on a frozen question split.")
+    evaluate.add_argument("--dataset", choices=DATASETS, required=True)
+    evaluate.add_argument("--variant", choices=("direct-qa", "logic-rag"), required=True)
+    evaluate.add_argument("--split", choices=("smoke", "evaluation"), default="smoke")
+    evaluate.add_argument("--limit", type=int)
+    evaluate.add_argument("--output", type=Path)
     args = parser.parse_args()
 
     try:
@@ -42,6 +49,12 @@ def main() -> int:
             from src.utils.llm import smoke_api
 
             emit(smoke_api())
+        elif args.command == "evaluate":
+            from src.evaluation.evaluation import evaluate
+
+            summary = evaluate(args.dataset, args.split, args.variant, args.output, args.limit)
+            emit(summary)
+            return 1 if summary["failed"] else 0
         else:
             from src.retrieval.corpus import CorpusIndex
             from src.retrieval.minilm import MiniLM

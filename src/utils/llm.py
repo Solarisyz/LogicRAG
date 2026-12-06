@@ -1,5 +1,6 @@
 import json
 import os
+import time
 from dataclasses import dataclass, field
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -46,13 +47,13 @@ class ChatClient:
             raise ValueError("LOGICRAG_LLM_MODEL must be a nonempty model name.")
         return cls(provider, base_url, model, key)
 
-    def complete(self, prompt: str, *, as_json: bool = False) -> tuple[str | dict, str]:
+    def complete(self, prompt: str, *, as_json: bool = False, max_tokens: int = 128) -> tuple[str | dict, str]:
         body = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "stream": False,
             "temperature": 0,
-            "max_tokens": 128,
+            "max_tokens": max_tokens,
         }
         if self.provider == "deepseek":
             body["thinking"] = {"type": "disabled"}
@@ -66,13 +67,18 @@ class ChatClient:
             headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
             method="POST",
         )
-        try:
-            with urlopen(request, timeout=45) as response:
-                payload = json.load(response)
-        except HTTPError as error:
-            raise RuntimeError(f"{self.provider} chat request failed with HTTP {error.code}.") from None
-        except URLError as error:
-            raise RuntimeError(f"Could not reach {self.provider}: {error.reason}") from None
+        for attempt in range(3):
+            try:
+                with urlopen(request, timeout=60) as response:
+                    payload = json.load(response)
+                break
+            except HTTPError as error:
+                if attempt == 2 or error.code not in {429, 500, 502, 503, 504}:
+                    raise RuntimeError(f"{self.provider} chat request failed with HTTP {error.code}.") from None
+            except (URLError, TimeoutError) as error:
+                if attempt == 2:
+                    raise RuntimeError(f"Could not reach {self.provider}: {error}") from None
+            time.sleep(2 ** attempt)
         try:
             text = payload["choices"][0]["message"]["content"].strip()
         except (AttributeError, IndexError, KeyError, TypeError) as error:

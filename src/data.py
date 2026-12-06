@@ -78,10 +78,17 @@ def prepare_dataset(dataset: str, *, download: bool) -> dict:
     return manifest
 
 
-def smoke_question(dataset: str) -> str:
+def load_split(dataset: str, split: str) -> list[dict]:
     questions_path, _, manifest_path = dataset_paths(dataset)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if sha256(questions_path) != manifest["files"][questions_path.name]:
         raise ValueError(f"Questions do not match the frozen manifest: {questions_path}.")
     questions = json.loads(questions_path.read_text(encoding="utf-8"))
-    return questions[manifest["smoke"][0]["row"]]["question"]
+    return [
+        {"id": row["id"], "question": questions[row["row"]]["question"], "answer": questions[row["row"]]["answer"]}
+        for row in manifest[split]
+    ]
+
+
+def smoke_question(dataset: str) -> str:
+    return load_split(dataset, "smoke")[0]["question"]

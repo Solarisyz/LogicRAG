@@ -35,3 +35,17 @@ python -m venv .venv
 ```
 
 该命令发送两次小请求，分别验收短答案和 JSON 对象。输出包含供应商及 API 返回的模型标识。
+
+## 阶段 2 问答联调
+
+两组共用 `.env` 中的模型。`direct-qa` 只给模型原问题。`logic-rag` 将问题分解成有向无环图，验证后按拓扑顺序逐节点检索，绑定前置答案，维护带原文引句的证据记录与滚动摘要。证据不足时安排补查。全库检索固定 Top‑6，初始检索和补查共用每题 5 次的上限。
+
+```powershell
+foreach ($dataset in @('hotpotqa', '2wikimultihopqa')) {
+    foreach ($variant in @('direct-qa', 'logic-rag')) {
+        .\.venv\Scripts\python.exe run.py evaluate --dataset $dataset --variant $variant --split smoke
+    }
+}
+```
+
+`smoke` 使用每库 5 道独立联调题。逐题 JSONL 包含初始 DAG、每轮查询和召回段落 ID、证据引句、摘要快照、停止原因与答案得分，旁边保存汇总 JSON。运行失败的题会记录错误，批次有失败时进程返回非零。答案 EM 和 token F1 使用两个数据集官方脚本的归一化口径。 [HotpotQA 评测](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py) · [2WikiMultiHopQA 评测](https://github.com/Alab-NII/2wikimultihop/blob/main/2wikimultihop_evaluate.py)
